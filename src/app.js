@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
+import productsRouter from "./modules/products/products.routes.js" //rroundi
 import { notFoundHandler, errorHandler } from "./middlewares/errorHandler.js";
 
 const app = express();
@@ -23,7 +24,7 @@ app.get("/api/v1/health", (req, res) => {
         },
     });
 })
-
+app.use("/api/v1/Products" , productsRouter);
 app.use(notFoundHandler);
 app.use(errorHandler);
 

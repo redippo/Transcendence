@@ -19,7 +19,6 @@ export function errorHandler(err, req, res, next) {
     if (!err.isOperational) {
         console.error("Unhandled error:", err);
     }
-
     res.status(statusCode).json({
     success: false,
     error: {
