@@ -24,7 +24,7 @@ app.get("/api/v1/health", (req, res) => {
         },
     });
 })
-app.use("/api/v1/Products" , productsRouter);
+app.use("/api/v1/Products" , productsRouter);   //rroundi
 app.use(notFoundHandler);
 app.use(errorHandler);
 
