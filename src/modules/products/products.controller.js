@@ -2,6 +2,7 @@ import { getAllProducts } from "./products.service.js";
 import { getProductById } from "./products.service.js";
 import { AppError } from "../../middlewares/errorHandler.js";
 import { createNewProduct , checkCategory} from "./products.service.js";
+import { deleteProductById } from "./products.service.js";
 
 export async function getProducts(req, res)
 {
@@ -50,4 +51,16 @@ export async function createProduct(req, res)
         sellerOrgId: 1
      });
     res.status(201).json({success : true, data : product});
+}
+
+export async function deleteProduct(req, res)
+{
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id))
+        throw new AppError("Invalid product id", 400, "BAD_REQUEST");
+    const Product = getProductById(id);
+    if (!Product)
+        throw new AppError("Product not found", 404, "NOT_FOUND");
+    const deleted = await deleteProductById(id);
+    res.status(200).json({success:true, data: deleted});
 }

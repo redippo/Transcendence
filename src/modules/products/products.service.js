@@ -20,3 +20,8 @@ export async function checkCategory(categoryId)
 {
     return (prisma.category.findUnique({ where: { id: categoryId } }));
 }
+
+export async function deleteProductById(id)
+{
+    return (prisma.product.delete({where : {id : id}}));
+}
