@@ -42,6 +42,7 @@ model Product {
 
   sellerOrgId Int
   images ProductImage[]
+  // @@index([categoryId])
 }
 
 model ProductImage {

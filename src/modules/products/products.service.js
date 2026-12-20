@@ -10,3 +10,13 @@ export async function getProductById(id)
     return (prisma.product.findUnique({where : {id : id}, 
                                         include :  {category : true, images : true}}));
 }
+
+export async function createNewProduct(data)
+{
+    return (prisma.product.create({data : data}));
+}
+
+export async function checkCategory(categoryId)
+{
+    return (prisma.category.findUnique({ where: { id: categoryId } }));
+}
