@@ -58,7 +58,7 @@ export async function deleteProduct(req, res)
     const id = Number(req.params.id);
     if (!Number.isInteger(id))
         throw new AppError("Invalid product id", 400, "BAD_REQUEST");
-    const Product = getProductById(id);
+    const Product = await getProductById(id);
     if (!Product)
         throw new AppError("Product not found", 404, "NOT_FOUND");
     const deleted = await deleteProductById(id);
