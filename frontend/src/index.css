@@ -1,0 +1,41 @@
+:root {
+  --forest: #133a2b;
+  --lime: #bfe859;
+  --cream: #f7f5ee;
+  --muted: #5c6a63;
+  --line: #e2dec9;
+  font:
+    400 16px/1.45 Inter,
+    sans-serif;
+  color: var(--forest);
+  background: var(--cream);
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+a,
+button {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+button {
+  border: none;
+  background: none;
+  font-family: inherit;
+}
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #48824f;
+  outline-offset: 3px;
+}
