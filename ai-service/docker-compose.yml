@@ -1,13 +1,21 @@
+
 services:
   ai-service:
-    build:
-      context: ./ai-service
     container_name: marketplace-ai
+    build:
+      context: .
+      dockerfile: Dockerfile
+
     ports:
       - "8000:8000"
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+
+    env_file:
+      - .env
+
     environment:
       OLLAMA_URL: http://host.docker.internal:11434
-      OLLAMA_MODEL: llama3.1:latest
+
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
     restart: unless-stopped
