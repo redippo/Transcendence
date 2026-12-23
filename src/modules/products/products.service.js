@@ -25,3 +25,8 @@ export async function deleteProductById(id)
 {
     return (prisma.product.delete({where : {id : id}}));
 }
+
+export async function updateOneProduct(id, data)
+{
+    return prisma.product.update({ where: { id: id }, data: data });
+}
