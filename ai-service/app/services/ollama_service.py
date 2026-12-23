@@ -10,30 +10,65 @@ OLLAMA_URL = os.getenv("OLLAMA_URL")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL")
 
 
+class OllamaUnavailableError(Exception):
+    pass
+
+
+class OllamaTimeoutError(Exception):
+    pass
+
+
+class OllamaUpstreamError(Exception):
+    pass
+
+
 async def generate_response(messages: list[dict]):
-    async with httpx.AsyncClient(timeout=120.0) as client:
-        async with client.stream(
-            "POST",
-            f"{OLLAMA_URL}/api/chat",
-            json={
-                "model": OLLAMA_MODEL,
-                "messages": messages,
-                "stream": True
-            }
-        ) as response:
+    timeout = httpx.Timeout(
+        connect=10.0,
+        read=None,
+        write=10.0,
+        pool=10.0
+    )
 
-            response.raise_for_status()
+    try:
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            async with client.stream(
+                "POST",
+                f"{OLLAMA_URL}/api/chat",
+                json={
+                    "model": OLLAMA_MODEL,
+                    "messages": messages,
+                    "stream": True
+                }
+            ) as response:
 
-            async for line in response.aiter_lines():
-                if not line:
-                    continue
+                response.raise_for_status()
 
-                data = json.loads(line)
+                async for line in response.aiter_lines():
+                    if not line:
+                        continue
 
-                if "error" in data:
-                    raise RuntimeError(data["error"])
+                    try:
+                        data = json.loads(line)
+                    except json.JSONDecodeError:
+                        raise OllamaUpstreamError()
 
-                content = data.get("message", {}).get("content", "")
+                    if "error" in data:
+                        raise OllamaUpstreamError()
 
-                if content:
-                    yield content
+                    content = data.get("message", {}).get("content", "")
+
+                    if content:
+                        yield content
+
+    except httpx.ConnectError:
+        raise OllamaUnavailableError()
+
+    except httpx.TimeoutException:
+        raise OllamaTimeoutError()
+
+    except httpx.HTTPStatusError:
+        raise OllamaUpstreamError()
+
+    except httpx.RequestError:
+        raise OllamaUpstreamError()
