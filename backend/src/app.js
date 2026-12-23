@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import { notFoundHandler, errorHandler } from "./middlewares/errorHandler.js";
+import authRoutes from "./modules/auth/auth.routes.js";
+import companyRoutes from "./modules/companies/companies.routes.js";
 
 const app = express();
 
@@ -22,7 +24,10 @@ app.get("/api/v1/health", (req, res) => {
             service: "leefts_backend",
         },
     });
-})
+});
+
+app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/companies", companyRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
