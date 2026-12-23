@@ -1,10 +1,15 @@
+import { useEffect, useState } from "react";
+
 import ProductCard from "./components/ProductCard";
-import { products } from "./data/products";
+import { getProducts } from "./services/productService";
+
+import type { Product } from "./types/product";
 
 
 interface IconProps {
     name: string;
 }
+
 
 function Icon({ name }: IconProps) {
     return (
@@ -19,11 +24,87 @@ function Icon({ name }: IconProps) {
 
 export default function App() {
 
+    /* ================= STATE ================= */
+
+    const [products, setProducts] = useState<Product[]>([]);
+
+    const [loading, setLoading] = useState(true);
+
+    const [error, setError] = useState<string | null>(null);
+
+    const [retryCount, setRetryCount] = useState(0);
+
+
+    /* ================= FETCH DATA ================= */
+
+    useEffect(() => {
+
+        const controller = new AbortController();
+
+        let active = true;
+
+        const timeout = window.setTimeout(() => {
+            controller.abort();
+        }, 12000);
+
+        async function loadProducts() {
+
+            try {
+
+                setLoading(true);
+                setError(null);
+
+                const data = await getProducts(
+                    controller.signal
+                );
+
+                if (active) {
+                    setProducts(data);
+                }
+
+            } catch (err) {
+
+                if (!active) return;
+
+                console.error("Products request failed:", err);
+
+                if (controller.signal.aborted) {
+                    setError("The server took too long to respond.");
+                } else {
+                    setError(
+                        "Unable to load products. Please try again."
+                    );
+                }
+
+            } finally {
+
+                window.clearTimeout(timeout);
+
+                if (active) {
+                    setLoading(false);
+                }
+            }
+        }
+
+        loadProducts();
+
+        return () => {
+            active = false;
+            window.clearTimeout(timeout);
+            controller.abort();
+        };
+
+    }, [retryCount]);
+
+
+    /* ================= FILTER PRODUCTS ================= */
+
     const availableProducts = products.filter(
         (product) =>
             product.status === "LIVE" &&
             product.quantity > 0
     );
+
 
     return (
         <>
@@ -73,20 +154,31 @@ export default function App() {
                         </p>
 
                         <a className="cta" href="#stock">
+
                             Explore listings
 
                             <Icon name="Arrow" />
+
                         </a>
 
                     </div>
 
                     <div className="scene">
+
+                        <span>
+
+                            <Icon name="Pin" />
+
+                            Tétouan · Martil · M’diq
+
+                        </span>
+
                     </div>
 
                 </section>
 
 
-                {/* ============== MARKETPLACE ============== */}
+                {/* ================= MARKETPLACE ================= */}
 
                 <section id="stock">
 
@@ -104,20 +196,84 @@ export default function App() {
 
                         </div>
 
-                        <span>
-                            {availableProducts.length}
-                            {" "}
-                            {availableProducts.length === 1
-                                ? "listing"
-                                : "listings"}
-                        </span>
+                        {!loading && !error && (
+
+                            <span aria-live="polite">
+
+                                {availableProducts.length}
+                                {" "}
+                                {availableProducts.length === 1
+                                    ? "listing"
+                                    : "listings"}
+
+                            </span>
+
+                        )}
 
                     </div>
 
 
-                    {/* Product grid */}
+                    {/* ================= LOADING ================= */}
 
-                    {availableProducts.length > 0 ? (
+                    {loading ? (
+
+                        <div
+                            className="loading-state"
+                            role="status"
+                        >
+
+                            <div className="spinner" />
+
+                            <p>Loading products...</p>
+
+                        </div>
+
+
+                    ) : error ? (
+
+                        /* ================= ERROR ================= */
+
+                        <div
+                            className="error-state"
+                            role="alert"
+                        >
+
+                            <h3>Something went wrong</h3>
+
+                            <p>{error}</p>
+
+                            <button
+                                className="retry-button"
+                                onClick={() =>
+                                    setRetryCount(
+                                        (previous) => previous + 1
+                                    )
+                                }
+                            >
+                                Try again
+                            </button>
+
+                        </div>
+
+
+                    ) : availableProducts.length === 0 ? (
+
+                        /* ================= EMPTY ================= */
+
+                        <div className="empty-state">
+
+                            <h3>No products available</h3>
+
+                            <p>
+                                Check back later for new listings.
+                            </p>
+
+                        </div>
+
+
+                    ) : (
+
+                        /* ================= PRODUCTS ================= */
 
                         <div className="product-grid">
 
@@ -130,16 +286,6 @@ export default function App() {
 
                             ))}
 
-                        </div>
-
-                    ) : (
-
-                        <div className="empty-state">
-                            <h3>No products available</h3>
-
-                            <p>
-                                Check back later for new listings.
-                            </p>
                         </div>
 
                     )}
