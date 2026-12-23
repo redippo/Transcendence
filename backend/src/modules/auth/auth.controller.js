@@ -1,4 +1,3 @@
-import { read } from "node:fs";
 import { registerCompany, loginCompany, getCurrentCompany } from "./auth.service.js";
 
 export async function register(req, res, next) {
