@@ -165,14 +165,6 @@ export default function App() {
 
                     <div className="scene">
 
-                        <span>
-
-                            <Icon name="Pin" />
-
-                            Tétouan · Martil · M’diq
-
-                        </span>
-
                     </div>
 
                 </section>

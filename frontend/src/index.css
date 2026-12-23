@@ -459,50 +459,6 @@ header small {
 
 
 /* ========================================================= */
-/*                       LOCATION BADGE                      */
-/* ========================================================= */
-
-.scene span {
-    position: absolute;
-
-    right: 22px;
-    bottom: 20px;
-
-    z-index: 2;
-
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    gap: 8px;
-
-    max-width: calc(100% - 32px);
-
-    padding: 10px 18px;
-
-    background-color: var(--forest);
-    color: var(--white);
-
-    border-radius: var(--radius-full);
-
-    font-family: var(--font-primary);
-    font-size: 13px;
-    font-weight: 600;
-
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-}
-
-.scene span img {
-    width: 18px;
-    height: 18px;
-
-    flex-shrink: 0;
-
-    filter: brightness(0) invert(1);
-}
-
-
-/* ========================================================= */
 /*                     MARKETPLACE SECTION                   */
 /* ========================================================= */
 
@@ -679,14 +635,6 @@ footer {
         min-height: 380px;
     }
 
-    .scene span {
-        right: 14px;
-        bottom: 14px;
-
-        padding: 8px 14px;
-
-        font-size: 11px;
-    }
 
     #stock {
         padding: 42px 0 64px;
@@ -781,19 +729,6 @@ footer {
         aspect-ratio: 1.76;
     }
 
-    .scene span {
-        right: 14px;
-        bottom: 14px;
-
-        font-size: 11px;
-        padding: 8px 14px;
-    }
-
-    .scene span img {
-        width: 16px;
-        height: 16px;
-    }
-
     #stock {
         width: 92%;
         padding: 34px 0 56px;
@@ -856,10 +791,6 @@ footer {
     .cta {
         padding: 11px 15px;
         font-size: 13px;
-    }
-
-    .scene span {
-        font-size: 10px;
     }
 
     #stock h2 {
