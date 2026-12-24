@@ -14,7 +14,7 @@ export async function register(req, res, next) {
 
         res.status(201).json({
             success: true,
-            date: result,
+            data: result,
         });
 
     } catch (err) {
