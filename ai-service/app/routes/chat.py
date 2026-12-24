@@ -3,7 +3,8 @@ import json
 import logging
 from uuid import uuid4
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
+from app.limiter import limiter
 from fastapi.responses import StreamingResponse
 
 from app.schemas.chat import ChatRequest
@@ -21,9 +22,10 @@ MAX_HISTORY = 10
 
 
 @router.post("/chat")
-async def chat(request: ChatRequest):
-    conversation_id = request.conversation_id or str(uuid4())
-    message = request.message.strip()
+@limiter.limit("10/minute")
+async def chat(request: Request, body: ChatRequest):
+    conversation_id = body.conversation_id or str(uuid4())
+    message = body.message.strip()
 
     if not message:
         raise HTTPException(status_code=422, detail="Message is required")
