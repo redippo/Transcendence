@@ -1,5 +1,7 @@
 import { Router } from "express";
 import { requireAuth } from "../../middlewares/auth.js";
+import { validate } from "../../middlewares/validate.js";
+import { updateCompanySchema } from "./companies.validation.js";
 import {
     getAllCompanies,
     getOneCompany,
@@ -10,7 +12,7 @@ import {
 const router = Router();
 
 router.get("/", getAllCompanies);
-router.patch("/me", requireAuth, updateMe);
+router.patch("/me", requireAuth, validate(updateCompanySchema), updateMe);
 router.delete("/me", requireAuth, deleteMe);
 router.get("/:slug", getOneCompany);
 
