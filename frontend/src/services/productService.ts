@@ -9,7 +9,9 @@ const API_URL =
     import.meta.env.VITE_API_URL || "/api/v1";
 
 
-/* Convert backend data into frontend data */
+/* ========================================================= */
+/*                      FORMAT PRODUCT                       */
+/* ========================================================= */
 
 function formatProduct(product: ApiProduct): Product {
 
@@ -21,8 +23,10 @@ function formatProduct(product: ApiProduct): Product {
         !product.name.trim() ||
         !Number.isInteger(product.quantity) ||
         product.quantity < 0 ||
-        (typeof product.price !== "string" &&
-            typeof product.price !== "number") ||
+        (
+            typeof product.price !== "string" &&
+            typeof product.price !== "number"
+        ) ||
         String(product.price).trim() === "" ||
         !Number.isFinite(price) ||
         price < 0
@@ -30,9 +34,9 @@ function formatProduct(product: ApiProduct): Product {
         throw new Error("Invalid product data");
     }
 
-    const firstImage = product.images
-        ?.slice()
-        .sort((a, b) => a.position - b.position)[0];
+    const images = (product.images ?? [])
+        .filter(image => image.url?.trim())
+        .sort((a, b) => a.position - b.position);
 
     return {
         id: product.id,
@@ -51,12 +55,15 @@ function formatProduct(product: ApiProduct): Product {
         category: product.category,
         company: product.company,
 
-        imageUrl: firstImage?.url,
+        images,
+        imageUrl: images[0]?.url,
     };
 }
 
 
-/* GET all products */
+/* ========================================================= */
+/*                     GET ALL PRODUCTS                      */
+/* ========================================================= */
 
 export async function getProducts(
     signal?: AbortSignal
@@ -90,15 +97,24 @@ export async function getProducts(
 }
 
 
-/* GET a single product */
+/* ========================================================= */
+/*                    GET PRODUCT BY ID                      */
+/* ========================================================= */
 
 export async function getProductById(
     id: string,
     signal?: AbortSignal
-): Promise<Product> {
+): Promise<Product | null> {
+
+    const uuid =
+        /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+
+    if (!uuid.test(id)) {
+        return null;
+    }
 
     const response = await fetch(
-        `${API_URL}/Products/${encodeURIComponent(id)}`,
+        `${API_URL}/Products/${id}`,
         {
             method: "GET",
             headers: {
@@ -109,25 +125,30 @@ export async function getProductById(
     );
 
     if (response.status === 404) {
-        throw new Error("Product not found");
+        return null;
     }
 
     if (!response.ok) {
         throw new Error(
-            `Failed to load product (${response.status})`
+            `Product request failed (${response.status})`
         );
     }
 
     const result: ApiResponse<ApiProduct> =
         await response.json();
 
-    if (
-        !result.success ||
-        !result.data ||
-        result.data.id !== id
-    ) {
-        throw new Error("Invalid product response");
+    if (!result.success || result.data?.id !== id) {
+        throw new Error("Unexpected product response");
     }
 
-    return formatProduct(result.data);
+    const product = formatProduct(result.data);
+
+    if (
+        product.status !== "LIVE" ||
+        product.quantity <= 0
+    ) {
+        return null;
+    }
+
+    return product;
 }

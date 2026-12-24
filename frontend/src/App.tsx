@@ -1,38 +1,65 @@
 import { useEffect, useState } from "react";
 
 import ProductCard from "./components/ProductCard";
-import { getProducts } from "./services/productService";
+import ProductDetails from "./components/ProductDetails";
+
+import {
+    getProducts,
+    getProductById,
+} from "./services/productService";
 
 import type { Product } from "./types/product";
 
+import SimilarProducts from "./components/SimilarProducts";
 
-interface IconProps {
-    name: string;
+
+/* ========================================================= */
+/*                       URL NAVIGATION                      */
+/* ========================================================= */
+
+const productId = new URLSearchParams(
+    window.location.search
+).get("product");
+
+
+function pageLink(id?: string) {
+
+    const url = new URL(window.location.href);
+
+    if (id) {
+        url.searchParams.set("product", id);
+    } else {
+        url.searchParams.delete("product");
+    }
+
+    url.hash = id ? "" : "stock";
+
+    return url.href;
 }
 
 
-function Icon({ name }: IconProps) {
-    return (
-        <img
-            className="icon"
-            src={`/assets/${name}.svg`}
-            alt=""
-        />
-    );
-}
+/* ========================================================= */
+/*                         PAGE STATE                        */
+/* ========================================================= */
 
+type View =
+    | { kind: "loading" }
+    | { kind: "error" }
+    | { kind: "detail"; product: Product | null }
+    | { kind: "list"; products: Product[] };
+
+
+/* ========================================================= */
+/*                        APPLICATION                        */
+/* ========================================================= */
 
 export default function App() {
 
-    /* ================= STATE ================= */
+    const [view, setView] = useState<View>({
+        kind: "loading",
+    });
 
-    const [products, setProducts] = useState<Product[]>([]);
-
-    const [loading, setLoading] = useState(true);
-
-    const [error, setError] = useState<string | null>(null);
-
-    const [retryCount, setRetryCount] = useState(0);
+    const [attempt, setAttempt] = useState(0);
 
 
     /* ================= FETCH DATA ================= */
@@ -41,69 +68,108 @@ export default function App() {
 
         const controller = new AbortController();
 
+        const timer = window.setTimeout(
+            () => controller.abort(),
+            12000
+        );
+
         let active = true;
 
-        const timeout = window.setTimeout(() => {
-            controller.abort();
-        }, 12000);
 
-        async function loadProducts() {
+        async function load() {
+
+            setView({ kind: "loading" });
 
             try {
 
-                setLoading(true);
-                setError(null);
+                if (productId !== null) {
 
-                const data = await getProducts(
-                    controller.signal
-                );
+                    const product = await getProductById(
+                        productId,
+                        controller.signal
+                    );
 
-                if (active) {
-                    setProducts(data);
+                    if (active) {
+                        setView({
+                            kind: "detail",
+                            product,
+                        });
+                    }
+
+                } else {
+
+                    const items = await getProducts(
+                        controller.signal
+                    );
+
+                    const products = items.filter(
+                        product =>
+                            product.status === "LIVE" &&
+                            product.quantity > 0
+                    );
+
+                    if (active) {
+                        setView({
+                            kind: "list",
+                            products,
+                        });
+                    }
                 }
 
-            } catch (err) {
+            } catch (error) {
 
-                if (!active) return;
+                if (active) {
 
-                console.error("Products request failed:", err);
+                    console.error(error);
 
-                if (controller.signal.aborted) {
-                    setError("The server took too long to respond.");
-                } else {
-                    setError(
-                        "Unable to load products. Please try again."
-                    );
+                    setView({
+                        kind: "error",
+                    });
                 }
 
             } finally {
 
-                window.clearTimeout(timeout);
-
-                if (active) {
-                    setLoading(false);
-                }
+                window.clearTimeout(timer);
             }
         }
 
-        loadProducts();
+
+        load();
+
 
         return () => {
+
             active = false;
-            window.clearTimeout(timeout);
+
+            window.clearTimeout(timer);
+
             controller.abort();
         };
 
-    }, [retryCount]);
+    }, [attempt]);
 
 
-    /* ================= FILTER PRODUCTS ================= */
+    /* ================= BROWSER TITLE ================= */
 
-    const availableProducts = products.filter(
-        (product) =>
-            product.status === "LIVE" &&
-            product.quantity > 0
-    );
+    useEffect(() => {
+
+        document.title =
+            view.kind === "detail"
+                ? (view.product?.name ?? "Listing unavailable")
+                    + " · LEEFTS"
+                : "LEEFTS · Surplus marketplace";
+
+
+        if (
+            view.kind === "list" &&
+            window.location.hash === "#stock"
+        ) {
+            document
+                .getElementById("stock")
+                ?.scrollIntoView();
+        }
+
+    }, [view]);
 
 
     return (
@@ -118,11 +184,16 @@ export default function App() {
                     aria-label="LEEFTS home"
                 >
                     <img src="/assets/Group.svg" alt="" />
+
                     <img src="/assets/Group1.svg" alt="" />
                 </a>
 
-                <a href="#stock">
-                    Explore listings ↗
+                <a href={pageLink()}>
+
+                    {productId === null
+                        ? "Explore listings ↗"
+                        : "← Back to marketplace"}
+
                 </a>
 
             </header>
@@ -132,82 +203,58 @@ export default function App() {
 
                 {/* ================= HERO ================= */}
 
-                <section className="hero">
+                {productId === null && (
 
-                    <div>
-
-                        <small>
-                            • The surplus stock marketplace
-                        </small>
-
-                        <h1>
-                            Good stock.
-                            <br />
-                            <em>Better together.</em>
-                        </h1>
-
-                        <p>
-                            Find surplus stock from local companies,
-                            or give your own inventory a second life.
-                            Connect directly and work out the details
-                            together.
-                        </p>
-
-                        <a className="cta" href="#stock">
-
-                            Explore listings
-
-                            <Icon name="Arrow" />
-
-                        </a>
-
-                    </div>
-
-                    <div className="scene">
-
-                    </div>
-
-                </section>
-
-
-                {/* ================= MARKETPLACE ================= */}
-
-                <section id="stock">
-
-                    <div className="heading">
+                    <section className="hero">
 
                         <div>
 
                             <small>
-                                The local marketplace
+                                • The surplus stock marketplace
                             </small>
 
-                            <h2>
-                                A look at what’s in stock
-                            </h2>
+                            <h1>
+                                Good stock.
+                                <br />
+                                <em>Better together.</em>
+                            </h1>
+
+                            <p>
+                                Find surplus stock from local companies,
+                                or give your own inventory a second life.
+                                Connect directly and work out the details
+                                together.
+                            </p>
+
+                            <a className="cta" href="#stock">
+
+                                Explore listings
+
+                                <img
+                                    className="icon"
+                                    src="/assets/Arrow.svg"
+                                    alt=""
+                                />
+
+                            </a>
 
                         </div>
 
-                        {!loading && !error && (
+                        <div className="scene" />
 
-                            <span aria-live="polite">
+                    </section>
 
-                                {availableProducts.length}
-                                {" "}
-                                {availableProducts.length === 1
-                                    ? "listing"
-                                    : "listings"}
-
-                            </span>
-
-                        )}
-
-                    </div>
+                )}
 
 
-                    {/* ================= LOADING ================= */}
+                {/* ================= CONTENT ================= */}
 
-                    {loading ? (
+                <section id="stock">
+
+
+                    {/* Loading */}
+
+                    {view.kind === "loading" && (
 
                         <div
                             className="loading-state"
@@ -216,30 +263,28 @@ export default function App() {
 
                             <div className="spinner" />
 
-                            <p>Loading products...</p>
+                            Loading...
 
                         </div>
 
+                    )}
 
-                    ) : error ? (
 
-                        /* ================= ERROR ================= */
+                    {/* Error */}
+
+                    {view.kind === "error" && (
 
                         <div
                             className="error-state"
                             role="alert"
                         >
 
-                            <h3>Something went wrong</h3>
-
-                            <p>{error}</p>
+                            <h2>Couldn't load this page</h2>
 
                             <button
                                 className="retry-button"
                                 onClick={() =>
-                                    setRetryCount(
-                                        (previous) => previous + 1
-                                    )
+                                    setAttempt(n => n + 1)
                                 }
                             >
                                 Try again
@@ -247,38 +292,116 @@ export default function App() {
 
                         </div>
 
-
-                    ) : availableProducts.length === 0 ? (
-
-                        /* ================= EMPTY ================= */
-
-                        <div className="empty-state">
-
-                            <h3>No products available</h3>
-
-                            <p>
-                                Check back later for new listings.
-                            </p>
-
-                        </div>
+                    )}
 
 
-                    ) : (
+                    {/* Product details */}
 
-                        /* ================= PRODUCTS ================= */
+                    {view.kind === "detail" && (
 
-                        <div className="product-grid">
+                        view.product ? (
 
-                            {availableProducts.map((product) => (
+                                                    <>
+                        <ProductDetails product={view.product} />
 
-                                <ProductCard
-                                    key={product.id}
-                                    product={product}
-                                />
+                        <SimilarProducts
+                            key={view.product.id}
+                            product={view.product}
+                            pageLink={pageLink}
+                        />
+                    </>
 
-                            ))}
+                        ) : (
 
-                        </div>
+                            <div className="empty-state">
+
+                                <h1>Listing unavailable</h1>
+
+                                <a
+                                    className="cta"
+                                    href={pageLink()}
+                                >
+                                    Browse available stock
+                                </a>
+
+                            </div>
+
+                        )
+
+                    )}
+
+
+                    {/* Marketplace */}
+
+                    {view.kind === "list" && (
+
+                        <>
+
+                            <div className="heading">
+
+                                <div>
+
+                                    <small>
+                                        The local marketplace
+                                    </small>
+
+                                    <h2>
+                                        A look at what’s in stock
+                                    </h2>
+
+                                </div>
+
+                                <span>
+
+                                    {view.products.length}
+
+                                    {" "}
+
+                                    {view.products.length === 1
+                                        ? "listing"
+                                        : "listings"}
+
+                                </span>
+
+                            </div>
+
+
+                            {view.products.length === 0 ? (
+
+                                <div className="empty-state">
+
+                                    <h3>
+                                        No products available
+                                    </h3>
+
+                                </div>
+
+                            ) : (
+
+                                <div className="product-grid">
+
+                                    {view.products.map(product => (
+
+                                        <a
+                                            key={product.id}
+                                            className="product-link"
+                                            href={pageLink(product.id)}
+                                            aria-label={product.name}
+                                        >
+
+                                            <ProductCard
+                                                product={product}
+                                            />
+
+                                        </a>
+
+                                    ))}
+
+                                </div>
+
+                            )}
+
+                        </>
 
                     )}
 

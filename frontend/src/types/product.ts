@@ -16,6 +16,9 @@ export interface Company {
     id: string;
     name: string;
     location: string | null;
+
+    slug?: string;
+    description?: string | null;
 }
 
 
@@ -27,7 +30,7 @@ export interface ProductImage {
 }
 
 
-/* Product received from the backend */
+/* Backend product */
 
 export interface ApiProduct {
     id: string;
@@ -50,7 +53,7 @@ export interface ApiProduct {
 }
 
 
-/* Product used by our frontend */
+/* Frontend product */
 
 export interface Product {
     id: string;
@@ -68,6 +71,8 @@ export interface Product {
 
     category?: Category;
     company?: Company;
+
+    images?: ProductImage[];
 
     imageUrl?: string;
     imageClass?: string;
