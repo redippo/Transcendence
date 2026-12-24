@@ -15,10 +15,10 @@ export interface Category {
 export interface Company {
     id: string;
     name: string;
-    location: string | null;
-
     slug?: string;
     description?: string | null;
+    location: string | null;
+    createdAt?: string;
 }
 
 

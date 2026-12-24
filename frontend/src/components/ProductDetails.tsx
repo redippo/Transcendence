@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Product } from "../types/product";
-
+import SellerPanel from "./SellerPanel";
 
 interface ProductDetailsProps {
     product: Product;
@@ -139,6 +139,11 @@ export default function ProductDetails({
                 <p>
                     {product.description}
                 </p>
+                
+                <SellerPanel
+                    key={product.id}
+                    product={product}
+                />
 
 
                 {/* Company information */}

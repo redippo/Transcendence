@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import ProductCard from "./components/ProductCard";
+import Marketplace from "./components/Marketplace";
 import ProductDetails from "./components/ProductDetails";
 
 import {
@@ -188,7 +188,7 @@ export default function App() {
                     <img src="/assets/Group1.svg" alt="" />
                 </a>
 
-                <a href={pageLink()}>
+                <a href={productId === null ? "#stock" : pageLink()}>
 
                     {productId === null
                         ? "Explore listings ↗"
@@ -334,75 +334,10 @@ export default function App() {
                     {/* Marketplace */}
 
                     {view.kind === "list" && (
-
-                        <>
-
-                            <div className="heading">
-
-                                <div>
-
-                                    <small>
-                                        The local marketplace
-                                    </small>
-
-                                    <h2>
-                                        A look at what’s in stock
-                                    </h2>
-
-                                </div>
-
-                                <span>
-
-                                    {view.products.length}
-
-                                    {" "}
-
-                                    {view.products.length === 1
-                                        ? "listing"
-                                        : "listings"}
-
-                                </span>
-
-                            </div>
-
-
-                            {view.products.length === 0 ? (
-
-                                <div className="empty-state">
-
-                                    <h3>
-                                        No products available
-                                    </h3>
-
-                                </div>
-
-                            ) : (
-
-                                <div className="product-grid">
-
-                                    {view.products.map(product => (
-
-                                        <a
-                                            key={product.id}
-                                            className="product-link"
-                                            href={pageLink(product.id)}
-                                            aria-label={product.name}
-                                        >
-
-                                            <ProductCard
-                                                product={product}
-                                            />
-
-                                        </a>
-
-                                    ))}
-
-                                </div>
-
-                            )}
-
-                        </>
-
+                        <Marketplace
+                            products={view.products}
+                            pageLink={pageLink}
+                        />
                     )}
 
                 </section>

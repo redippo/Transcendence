@@ -1,0 +1,162 @@
+/* ==========================================
+   SELLER INFORMATION
+   ========================================== */
+
+.seller-panel,
+.seller-missing {
+    margin-top: 20px;
+    color: var(--forest);
+}
+
+.seller-panel summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    min-height: 44px;
+    width: fit-content;
+    max-width: 100%;
+
+    cursor: pointer;
+
+    font-size: 13.3px;
+    overflow-wrap: anywhere;
+}
+
+.seller-panel summary span {
+    display: grid;
+    place-items: center;
+
+    flex: 0 0 32px;
+    height: 32px;
+
+    background: #eff3e7;
+    border-radius: 50%;
+}
+
+.seller-panel summary strong {
+    font-weight: 600;
+    min-width: 0;
+}
+
+.seller-panel summary > img {
+    flex: none;
+}
+
+.seller-panel:not([open]) summary > img {
+    transform: rotate(90deg);
+}
+
+
+/* ==========================================
+   SELLER ACTIONS
+   ========================================== */
+
+.seller-box,
+.seller-dialog {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+
+    padding: 14px;
+
+    color: var(--forest);
+}
+
+.seller-box {
+    margin-top: 12px;
+}
+
+.seller-buttons {
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+
+    gap: 13px;
+}
+
+.seller-buttons > button {
+    min-height: 46px;
+
+    padding: 10px 15px;
+
+    border: 1px solid #cdd6ca;
+    border-radius: var(--radius-sm);
+
+    background: white;
+    color: var(--forest);
+
+    font: 600 13.6px/1.45 var(--font-primary);
+
+    text-align: left;
+    cursor: pointer;
+}
+
+.seller-buttons > button:first-child {
+    background: var(--forest);
+    border-color: var(--forest);
+    color: white;
+}
+
+.seller-buttons > button:hover {
+    filter: brightness(0.94);
+}
+
+.seller-panel :focus-visible {
+    outline: 3px solid #48824f;
+    outline-offset: 3px;
+}
+
+#stock .seller-panel p,
+#stock .seller-missing {
+    color: var(--muted);
+    font-size: 12.2px;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+#stock .seller-box > p {
+    margin: 17px 0 4px;
+}
+
+#stock .seller-panel > p {
+    margin-left: 44px;
+}
+
+
+/* ==========================================
+   CONTACT DIALOG
+   ========================================== */
+
+.seller-dialog {
+    width: min(440px, 92vw);
+    margin: auto;
+    padding: 20px;
+}
+
+.seller-dialog::backdrop {
+    background: rgb(13 44 32 / 45%);
+}
+
+.seller-dialog form,
+.seller-dialog label {
+    display: grid;
+    gap: 12px;
+}
+
+.seller-dialog textarea {
+    width: 100%;
+    min-width: 0;
+
+    padding: 12px;
+
+    resize: vertical;
+
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+
+    color: var(--forest);
+
+    font: 400 16px/1.5 var(--font-primary);
+}
