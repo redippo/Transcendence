@@ -9,7 +9,7 @@ const SALT_ROUNDS = 12;
 function signCompanyToken(companyId) {
     const secret = process.env.JWT_SECRET;
     if (!secret)
-        throw new AppError("JWT secret is not configured", 500, "CONFIG_ERROR");77
+        throw new AppError("JWT secret is not configured", 500, "CONFIG_ERROR");
 
     return jwt.sign({ companyId }, secret, 
         { expiresIn: process.env.JWT_EXPIRES_IN || "1d"},
@@ -57,7 +57,7 @@ export async function registerCompany({ name, email, password, description, loca
         },
     });
 
-    const token = signCompanyToken(company.Id);
+    const token = signCompanyToken(company.id);
 
     return { company, token };
 }
