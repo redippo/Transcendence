@@ -64,3 +64,13 @@ export async function requireAuth(req, res, next) {
         next(err);
     }
 }
+
+export function assertOwnership(resourceCompanyId, currentCompanyId, resourceName = "resource") {
+    if (!resourceCompanyId || !currentCompanyId || resourceCompanyId !== currentCompanyId) {
+        throw new AppError(
+            `You do not have permission to modify this ${resourceName}.`,
+            403,
+            "FORBIDDEN"
+        );
+    }
+}
