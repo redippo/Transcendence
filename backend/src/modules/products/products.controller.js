@@ -5,7 +5,6 @@ import { createNewProduct , checkCategory} from "./products.service.js";
 import { deleteProductById , updateOneProduct} from "./products.service.js";
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const MOCK_COMPANY_ID = "7092b6b2-79fe-4900-893f-e49725f3e671";
 
 export async function getProducts(req, res)
 {
@@ -51,7 +50,7 @@ export async function createProduct(req, res)
         price: price,
         categoryId : categoryId,
         description : description,
-        companyId : MOCK_COMPANY_ID
+        companyId : req.companyId
      });
     res.status(201).json({success : true, data : product});
 }
@@ -64,6 +63,8 @@ export async function deleteProduct(req, res)
     const Product = await getProductById(id);
     if (!Product)
         throw new AppError("Product not found", 404, "NOT_FOUND");
+    if (Product.companyId !== req.companyId)
+        throw new AppError("You do not own this product", 403, "FORBIDDEN");
     const deleted = await deleteProductById(id);
     res.status(200).json({success:true, data: deleted});
 }
@@ -79,7 +80,8 @@ export async function updateProduct(req, res)
     const product = await getProductById(id);
     if (!product)
         throw new AppError("Product not found", 404, "NOT_FOUND");
-
+    if (product.companyId !== req.companyId)
+        throw new AppError("You do not own this product", 403, "FORBIDDEN");
     const { name, description, quantity, unit, price, categoryId } = req.body;
     const data = {};
 
