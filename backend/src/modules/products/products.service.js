@@ -2,7 +2,7 @@ import prisma from "../../config/prisma.js"
 
 export async function getAllProducts()
 {
-    return prisma.product.findMany();
+    return prisma.product.findMany({where: { status : "LIVE"}});
 };
 
 export async function getProductById(id)

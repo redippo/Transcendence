@@ -1,5 +1,5 @@
 -- CreateEnum
-CREATE TYPE "ProductStatus" AS ENUM ('DRAFT', 'PENDING_REVIEW', 'LIVE', 'PAUSED', 'SOLD');
+CREATE TYPE "ProductStatus" AS ENUM ('LIVE', 'SOLD', 'PRIVATE');
 
 -- CreateTable
 CREATE TABLE "Company" (
@@ -32,7 +32,7 @@ CREATE TABLE "Product" (
     "quantity" INTEGER NOT NULL,
     "unit" TEXT NOT NULL,
     "price" DECIMAL(12,2) NOT NULL,
-    "status" "ProductStatus" NOT NULL DEFAULT 'DRAFT',
+    "status" "ProductStatus" NOT NULL DEFAULT 'LIVE',
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "categoryId" TEXT NOT NULL,
     "companyId" TEXT NOT NULL,

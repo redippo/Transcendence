@@ -82,7 +82,7 @@ export async function updateProduct(req, res)
         throw new AppError("Product not found", 404, "NOT_FOUND");
     if (product.companyId !== req.companyId)
         throw new AppError("You do not own this product", 403, "FORBIDDEN");
-    const { name, description, quantity, unit, price, categoryId } = req.body;
+    const { name, description, quantity, unit, price, categoryId , status } = req.body;
     const data = {};
 
     if (name !== undefined) {
@@ -117,6 +117,13 @@ export async function updateProduct(req, res)
         if (!category)
             throw new AppError("Category not found", 404, "NOT_FOUND");
         data.categoryId = categoryId;
+    }
+    const allowedStatuses = ["LIVE", "PRIVATE", "SOLD"];
+    if (status !== undefined)
+    {
+        if (!allowedStatuses.includes(status))
+                throw new AppError("status must be DRAFT, LIVE, PAUSED or SOLD", 400, "BAD_REQUEST");
+        data.status = status;
     }
 
     if (Object.keys(data).length === 0)

@@ -34,11 +34,9 @@ model Category {
 }
 
 enum ProductStatus {
-  DRAFT
-  PENDING_REVIEW
   LIVE
-  PAUSED
   SOLD
+  PRIVATE
 }
 
 model Product {
@@ -48,7 +46,7 @@ model Product {
   quantity    Int
   unit        String
   price       Decimal       @db.Decimal(12, 2)
-  status      ProductStatus @default(DRAFT)
+  status      ProductStatus @default(LIVE)
   createdAt   DateTime      @default(now())
 
   categoryId String
