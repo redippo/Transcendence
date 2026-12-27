@@ -1,4 +1,6 @@
+import { success } from "zod";
 import { registerCompany, loginCompany, getCurrentCompany } from "./auth.service.js";
+import { changeCompanyPassword } from "./auth.service.js";
 
 export async function register(req, res, next) {
     try {
@@ -56,4 +58,21 @@ export function logout(req, res) {
         success: true,
         data: { message: "Logged out successfully" },
     });
+}
+
+
+export async function changePassword(req, res, next){
+    try {
+        await changeCompanyPassword(req.companyId, {
+            currentPassword: req.body.currentPassword,
+            newPassword: req.body.newPassword,
+        });
+
+        res.status(200).json({
+            success: true,
+            data: { message: "Password updated successfully" },
+        });
+    } catch (err) {
+        next(err);
+    }
 }

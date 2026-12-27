@@ -106,3 +106,26 @@ export async function getCurrentCompany(companyId) {
 
     return company;
 }
+
+export async function changeCompanyPassword(companyId, { currentPassword, newPassword }) {
+    const company = await prisma.company.findUnique({
+        where: { id: companyId },
+        select: { id: true, passwordHash: true },
+    });
+
+    if (!company) {
+        throw new AppError("Company not found", 404, "COMPANY_NOT_FOUND");
+    }
+
+    const isMatch = await bcrypt.compare(currentPassword, company.passwordHash);
+    if (!isMatch) {
+        throw new AppError("Current password is incorrect", 401, "INVALID_PASSWORD");
+    }
+
+    const newPasswordHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
+
+    await prisma.company.update({
+        where: { id: companyId},
+        data: { passwordHash: newPasswordHash},
+    });
+}
