@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 
 import Marketplace from "./components/Marketplace";
 import ProductDetails from "./components/ProductDetails";
@@ -12,14 +11,25 @@ import type { Product } from "./types/product";
 
 import SimilarProducts from "./components/SimilarProducts";
 
+import {
+    useEffect,
+    useState,
+    useReducer,
+} from "react";
+
+import AccountForm from "./components/AccountForm";
+
+import {
+    session,
+    isSignedIn,
+    signOut,
+} from "./services/api";
+
 
 /* ========================================================= */
 /*                       URL NAVIGATION                      */
 /* ========================================================= */
 
-const productId = new URLSearchParams(
-    window.location.search
-).get("product");
 
 
 function pageLink(id?: string) {
@@ -54,6 +64,73 @@ type View =
 /* ========================================================= */
 
 export default function App() {
+    const [page, refresh] = useReducer(
+        (n: number) => n + 1,
+        0
+    );
+
+    useEffect(() => {
+        function follow(event: MouseEvent) {
+            if (
+                event.defaultPrevented ||
+                event.button !== 0 ||
+                event.ctrlKey ||
+                event.metaKey ||
+                event.shiftKey ||
+                event.altKey
+            ) {
+                return;
+            }
+
+            const link =
+                event.target instanceof Element
+                    ? event.target.closest("a")
+                    : null;
+
+            if (
+                !link ||
+                link.target ||
+                link.hasAttribute("download") ||
+                link.origin !== location.origin ||
+                link.pathname !== location.pathname ||
+                link.getAttribute("href")?.startsWith("#")
+            ) {
+                return;
+            }
+
+            event.preventDefault();
+
+            history.pushState(null, "", link.href);
+
+            window.scrollTo(0, 0);
+
+            refresh();
+        }
+
+        session.addEventListener("change", refresh);
+
+        window.addEventListener("popstate", refresh);
+
+        document.addEventListener("click", follow);
+
+        return () => {
+            session.removeEventListener("change", refresh);
+
+            window.removeEventListener("popstate", refresh);
+
+            document.removeEventListener("click", follow);
+        };
+    }, []);
+
+    return <Page key={page} />;
+}
+
+function Page() {
+    const productId = new URLSearchParams(
+        window.location.search
+    ).get("product");
+
+    const signedIn = isSignedIn();
 
     const [view, setView] = useState<View>({
         kind: "loading",
@@ -64,7 +141,10 @@ export default function App() {
 
     /* ================= FETCH DATA ================= */
 
-    useEffect(() => {
+        useEffect(() => {
+        if (!signedIn) {
+            return;
+        }
 
         const controller = new AbortController();
 
@@ -146,7 +226,7 @@ export default function App() {
             controller.abort();
         };
 
-    }, [attempt]);
+}, [attempt, signedIn, productId]);
 
 
     /* ================= BROWSER TITLE ================= */
@@ -195,6 +275,16 @@ export default function App() {
                         : "← Back to marketplace"}
 
                 </a>
+
+                {signedIn && (
+                <button
+                    type="button"
+                    className="sign-out"
+                    onClick={signOut}
+                >
+                    Sign out
+                </button>
+                )}
 
             </header>
 
@@ -252,9 +342,9 @@ export default function App() {
                 <section id="stock">
 
 
-                    {/* Loading */}
+                    {!signedIn && <AccountForm />}
 
-                    {view.kind === "loading" && (
+                    {signedIn && view.kind === "loading" && (
 
                         <div
                             className="loading-state"

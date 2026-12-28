@@ -3,10 +3,8 @@ import type {
     ApiProduct,
     ApiResponse,
 } from "../types/product";
+import { productRequest } from "./api";
 
-
-const API_URL =
-    import.meta.env.VITE_API_URL || "/api/v1";
 
 
 /* ========================================================= */
@@ -69,16 +67,7 @@ export async function getProducts(
     signal?: AbortSignal
 ): Promise<Product[]> {
 
-    const response = await fetch(
-        `${API_URL}/Products`,
-        {
-            method: "GET",
-            headers: {
-                Accept: "application/json",
-            },
-            signal,
-        }
-    );
+const response = await productRequest(signal);
 
     if (!response.ok) {
         throw new Error(
@@ -113,16 +102,7 @@ export async function getProductById(
         return null;
     }
 
-    const response = await fetch(
-        `${API_URL}/Products/${id}`,
-        {
-            method: "GET",
-            headers: {
-                Accept: "application/json",
-            },
-            signal,
-        }
-    );
+    const response = await productRequest(signal, id);
 
     if (response.status === 404) {
         return null;
