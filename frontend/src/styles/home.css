@@ -1,0 +1,199 @@
+/* ========================================================= */
+/*                       HERO CONTAINER                      */
+/* ========================================================= */
+
+.hero {
+    display: grid;
+    grid-template-columns: 49% 51%;
+
+    width: 92%;
+    max-width: var(--container-width);
+
+    min-height: 430px;
+
+    margin: 32px auto 0;
+
+    background-color: var(--forest);
+    color: var(--white);
+
+    border-radius: var(--radius-lg);
+
+    overflow: hidden;
+    isolation: isolate;
+}
+
+
+/* ========================================================= */
+/*                        HERO CONTENT                       */
+/* ========================================================= */
+
+.hero > div:first-child {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+
+    min-width: 0;
+
+    padding: clamp(32px, 4vw, 64px);
+
+    position: relative;
+    z-index: 1;
+}
+
+
+/* ========================================================= */
+/*                       HERO TYPOGRAPHY                     */
+/* ========================================================= */
+
+.hero small {
+    display: block;
+
+    margin-bottom: 22px;
+
+    color: var(--lime);
+
+    font-size: 12px;
+    font-weight: 600;
+
+    letter-spacing: 0.075em;
+    text-transform: uppercase;
+}
+
+.hero h1 {
+    margin: 0 0 22px;
+
+    color: var(--white);
+
+    font-family: var(--font-heading);
+    font-size: clamp(38px, 4.15vw, 64px);
+    font-weight: 700;
+
+    line-height: 1.05;
+    letter-spacing: -0.045em;
+}
+
+.hero h1 em {
+    color: var(--lime);
+    font-style: normal;
+    font-weight: 700;
+}
+
+.hero p {
+    width: 100%;
+    max-width: 455px;
+
+    margin-bottom: 30px;
+
+    color: #E8EEE8;
+
+    font-size: clamp(15px, 1.2vw, 18px);
+    font-weight: 400;
+
+    line-height: 1.65;
+}
+
+
+/* ========================================================= */
+/*                    CALL TO ACTION BUTTON                  */
+/* ========================================================= */
+
+.cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 18px;
+
+    width: fit-content;
+    min-height: 48px;
+
+    padding: 13px 20px;
+
+    background-color: var(--lime);
+    color: var(--forest);
+
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+
+    font-family: var(--font-primary);
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background-color var(--transition),
+        transform var(--transition),
+        box-shadow var(--transition);
+}
+
+.cta:hover {
+    background-color: var(--lime-hover);
+
+    transform: translateY(-2px);
+
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+}
+
+.cta:active {
+    transform: translateY(0);
+    box-shadow: none;
+}
+
+.cta .icon {
+    width: 20px;
+    height: 20px;
+
+    transition: transform var(--transition);
+}
+
+.cta:hover .icon {
+    transform: translateX(4px);
+}
+
+
+/* ========================================================= */
+/*                        HERO IMAGE                         */
+/* ========================================================= */
+
+.scene {
+    position: relative;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 430px;
+
+    overflow: hidden;
+
+    background-color: #D4B58B;
+
+    container-type: size;
+}
+
+/*
+    The Figma image contains several visual elements.
+    These values isolate the marketplace photograph
+    while preserving its original proportions.
+*/
+
+.scene::before {
+    content: "";
+
+    position: absolute;
+
+    top: 50%;
+    left: 50%;
+
+    width: max(264.04cqw, 373.36cqh);
+    aspect-ratio: 1489 / 1336;
+
+    background-image: url("/assets/stock.png");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 100% 100%;
+
+    transform: translate(-71.19%, -22.54%);
+
+    pointer-events: none;
+}

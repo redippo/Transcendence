@@ -1,0 +1,21 @@
+/* ========================================================= */
+/*                    CLICKABLE PRODUCTS                     */
+/* ========================================================= */
+
+.product-link {
+    display: grid;
+
+    min-width: 0;
+
+    border-radius: var(--radius-md);
+
+    color: inherit;
+    text-decoration: none;
+
+    cursor: pointer;
+}
+
+.product-link:focus-visible {
+    outline: 3px solid var(--forest);
+    outline-offset: 4px;
+}

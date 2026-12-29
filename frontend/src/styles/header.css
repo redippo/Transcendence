@@ -1,0 +1,106 @@
+/* ========================================================= */
+/*                          HEADER                           */
+/* ========================================================= */
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    min-height: 78px;
+
+    padding: 0 var(--page-padding);
+
+    background-color: var(--white);
+    border-bottom: 1px solid var(--line);
+
+    gap: 20px;
+
+    position: relative;
+    z-index: 10;
+}
+
+header a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    color: var(--forest);
+
+    transition: color var(--transition);
+}
+
+header a:hover {
+    color: #48824F;
+}
+
+header small {
+    padding: 7px 14px;
+
+    background-color: #E2EFDD;
+    color: var(--muted);
+
+    border-radius: var(--radius-full);
+
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+
+/* ========================================================= */
+/*                           LOGO                            */
+/* ========================================================= */
+
+.brand {
+    position: relative;
+
+    display: block;
+
+    width: 157px;
+    height: 37px;
+
+    margin-right: auto;
+
+    flex-shrink: 0;
+
+    transition: opacity var(--transition);
+}
+
+.brand:hover {
+    opacity: 0.85;
+}
+
+.brand img {
+    position: absolute;
+
+    top: 1.22px;
+    left: 1.24px;
+
+    max-width: none;
+}
+
+.brand img + img {
+    top: 8.89px;
+    left: 13.93px;
+}
+
+
+/* ========================================================= */
+/*                           ICONS                           */
+/* ========================================================= */
+
+.icon {
+    display: block;
+
+    width: 20px;
+    height: 20px;
+
+    flex-shrink: 0;
+    object-fit: contain;
+}

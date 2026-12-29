@@ -1,0 +1,23 @@
+/* ========================================================= */
+/*                          FOOTER                           */
+/* ========================================================= */
+
+footer {
+    display: flex;
+    align-items: center;
+
+    width: 100%;
+    min-height: 90px;
+
+    margin-top: auto;
+    padding: 28px var(--page-padding);
+
+    background-color: #EFEDE1;
+    color: var(--muted);
+
+    border-top: 1px solid var(--line);
+
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.6;
+}

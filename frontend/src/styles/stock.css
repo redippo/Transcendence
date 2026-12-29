@@ -1,0 +1,57 @@
+/* ========================================================= */
+/*                     MARKETPLACE SECTION                   */
+/* ========================================================= */
+
+#stock {
+    width: 92%;
+    max-width: var(--container-width);
+
+    margin: 0 auto;
+
+    padding: 56px 0 80px;
+
+    scroll-margin-top: 24px;
+}
+
+#stock h2 {
+    color: var(--forest);
+
+    font-family: var(--font-heading);
+    font-size: clamp(26px, 2.6vw, 38px);
+    font-weight: 700;
+
+    letter-spacing: -0.035em;
+    line-height: 1.15;
+}
+
+#stock small {
+    display: block;
+
+    margin-bottom: 10px;
+
+    color: var(--muted);
+
+    font-size: 11px;
+    font-weight: 600;
+
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.heading span {
+    color: var(--muted);
+
+    font-size: 14px;
+    font-weight: 400;
+
+    white-space: nowrap;
+}

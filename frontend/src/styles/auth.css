@@ -1,0 +1,171 @@
+/* ==============================
+   Authentication
+============================== */
+
+.account-form {
+    display: grid;
+    gap: 20px;
+
+    width: 100%;
+    max-width: 440px;
+
+    margin: 40px auto;
+
+    padding: clamp(22px, 4vw, 36px);
+
+    background: var(--white);
+
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+}
+
+.account-form h2 {
+    margin: 0 0 4px;
+
+    font-family: var(--font-heading);
+    font-size: clamp(26px, 4vw, 34px);
+
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+
+    color: var(--forest);
+}
+
+.account-form label {
+    display: grid;
+    gap: 8px;
+
+    min-width: 0;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    color: var(--forest);
+}
+
+.account-form input {
+    width: 100%;
+    min-width: 0;
+
+    padding: 14px 16px;
+
+    font: inherit;
+    font-weight: 400;
+
+    color: var(--forest);
+    background: var(--white);
+
+    border: 1px solid var(--muted);
+    border-radius: var(--radius-sm);
+
+    transition:
+        border-color 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.account-form input:focus {
+    outline: none;
+
+    border-color: var(--forest);
+
+    box-shadow: 0 0 0 3px
+        rgba(19, 58, 43, 0.12);
+}
+
+.account-form .retry-button {
+    width: 100%;
+
+    min-height: 48px;
+
+    padding: 14px 20px;
+
+    color: var(--forest);
+    background: var(--lime);
+
+    font-weight: 600;
+
+    border: none;
+    border-radius: var(--radius-sm);
+
+    cursor: pointer;
+
+    transition: background 180ms ease;
+}
+
+.account-form .retry-button:hover {
+    background: #add943;
+}
+
+.account-form button[type="button"] {
+    padding: 6px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    color: var(--forest);
+
+    background: transparent;
+    border: none;
+
+    cursor: pointer;
+}
+
+.account-form button[type="button"]:hover {
+    text-decoration: underline;
+}
+
+.account-form [role="alert"] {
+    margin: 0;
+    padding: 12px 14px;
+
+    color: #962e27;
+    background: #fff0ed;
+
+    border-radius: var(--radius-sm);
+
+    font-size: 14px;
+}
+
+.account-form button:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+.sign-out {
+    margin-left: 20px;
+
+    padding: 10px 16px;
+
+    background: transparent;
+
+    color: var(--forest);
+
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.sign-out:hover {
+    background: var(--cream);
+}
+
+@media (max-width: 600px) {
+    header:has(.sign-out) {
+        flex-wrap: wrap;
+        row-gap: 12px;
+    }
+
+    .account-form {
+        margin: 24px auto;
+        padding: 22px;
+    }
+
+    .sign-out {
+        margin-left: 12px;
+        padding: 8px 12px;
+    }
+}
