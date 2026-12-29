@@ -30,3 +30,8 @@ export async function updateOneProduct(id, data)
 {
     return prisma.product.update({ where: { id: id }, data: data });
 }
+
+export async function createProductImage(data)
+{
+    return (prisma.productImage.create({data : data}));
+}

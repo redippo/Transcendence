@@ -3,6 +3,7 @@ import { getProductById } from "./products.service.js";
 import { AppError } from "../../middlewares/errorHandler.js";
 import { createNewProduct , checkCategory} from "./products.service.js";
 import { deleteProductById , updateOneProduct} from "./products.service.js";
+import { createProductImage } from "./products.service.js";
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -131,4 +132,23 @@ export async function updateProduct(req, res)
 
     const updated = await updateOneProduct(id, data);
     res.status(200).json({ success: true, data: updated });
+}
+
+export async function addProductImage(req, res)
+{
+    const id = req.params.id;
+    if (!uuidPattern.test(id))
+        throw new AppError("Invalid product id", 400, "BAD_REQUEST");
+    if (!req.body)
+        throw new AppError("Request body is required", 400, "BAD_REQUEST");
+    const product = await getProductById(id);
+    if (!product)
+        throw new AppError("Product not found", 404, "NOT_FOUND");
+    if (product.companyId !== req.companyId)
+        throw new AppError("You do not own this product", 403, "FORBIDDEN");
+    const {url} = req.body;
+    if (typeof url !== "string" || !/^https?:\/\//i.test(url))
+        throw new AppError("url must be a link starting with http:// or https://", 400, "BAD_REQUEST");
+    const image = await createProductImage({ url: url, productId: id });
+    res.status(201).json({success: true, data: image});
 }
