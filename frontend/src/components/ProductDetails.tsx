@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Product } from "../types/product";
 import SellerPanel from "./SellerPanel";
 
@@ -10,6 +10,10 @@ interface ProductDetailsProps {
 export default function ProductDetails({
     product,
 }: ProductDetailsProps) {
+
+    useEffect(() => {
+    document.title = product.name + " · LEEFTS";
+    }, [product.name]);
 
     const photos = product.images ?? [];
 

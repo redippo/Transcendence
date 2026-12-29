@@ -2,10 +2,13 @@ import { useRef, useState, useSyncExternalStore } from "react";
 import type { Product } from "../types/product";
 import ProductCard from "./ProductCard";
 import "./Marketplace.css";
+import {
+    Link,
+    useSearchParams,
+} from "react-router";
 
 type Props = {
-  products: Product[];
-  pageLink: (id?: string) => string;
+    products: Product[];
 };
 
 const narrow = window.matchMedia("(max-width: 560px)");
@@ -18,14 +21,15 @@ function subscribe(refresh: () => void) {
 const empty = { q: "", category: "", city: "", seller: "" };
 type Filters = typeof empty;
 
-function readFilters(): Filters {
-  const params = new URLSearchParams(window.location.search);
-  return {
-    q: params.get("q") ?? "",
-    category: params.get("category") ?? "",
-    city: clean(params.get("city") ?? ""),
-    seller: params.get("seller") ?? "",
-  };
+function readFilters(
+    params: URLSearchParams
+): Filters {
+    return {
+        q: params.get("q") ?? "",
+        category: params.get("category") ?? "",
+        city: clean(params.get("city") ?? ""),
+        seller: params.get("seller") ?? "",
+    };
 }
 
 function clean(value = "") {
@@ -56,24 +60,38 @@ function count(n: number) {
   return n + (n === 1 ? " listing" : " listings");
 }
 
-export default function Marketplace({ products, pageLink }: Props) {
-  const compact = useSyncExternalStore(subscribe, () => narrow.matches);
-  const [filters, setFilters] = useState(readFilters);
-  const [draft, setDraft] = useState<Filters | null>(null);
-  const drawer = useRef<HTMLDialogElement>(null);
+export default function Marketplace({
+    products,
+}: Props) {
+    const compact = useSyncExternalStore(
+        subscribe,
+        () => narrow.matches
+    );
 
-  function apply(next: Filters) {
-    const url = new URL(window.location.href);
+    const [params, setParams] = useSearchParams();
 
-    for (const [key, value] of Object.entries(next)) {
-      if (value) url.searchParams.set(key, value);
-      else url.searchParams.delete(key);
+    const filters = readFilters(params);
+
+    const [draft, setDraft] =
+        useState<Filters | null>(null);
+
+    const drawer = useRef<HTMLDialogElement>(null);
+
+    function apply(next: Filters) {
+        const updated = new URLSearchParams(params);
+
+        for (const [key, value] of Object.entries(next)) {
+            if (value) {
+                updated.set(key, value);
+            } else {
+                updated.delete(key);
+            }
+        }
+
+        setParams(updated, {
+            replace: true,
+        });
     }
-
-    window.history.replaceState(window.history.state, "", url);
-    setFilters(next);
-  }
-
   const categories = new Map<string, string>();
   const cities = new Map<string, string>();
 
@@ -190,13 +208,22 @@ export default function Marketplace({ products, pageLink }: Props) {
       </div>
 
       {results.length ? (
-        <div className="product-grid">
+      <div className="product-grid">
           {results.map(p => (
-            <a className="product-link" key={p.id} href={pageLink(p.id)}>
-              <ProductCard product={p} />
-            </a>
+              <Link
+                  className="product-link"
+                  key={p.id}
+                  to={{
+                      pathname:
+                          "/products/" + encodeURIComponent(p.id),
+
+                      search: params.toString(),
+                  }}
+              >
+                  <ProductCard product={p} />
+              </Link>
           ))}
-        </div>
+      </div>
       ) : (
         <div className="empty-state">
           <h3>No matching listings</h3>

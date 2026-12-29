@@ -2,18 +2,21 @@ import { useEffect, useState } from "react";
 import type { Product } from "../types/product";
 import { getProducts } from "../services/productService";
 import ProductCard from "./ProductCard";
+import {
+    Link,
+    useLocation,
+} from "react-router";
 
 type Props = {
     product: Product;
-    pageLink: (id?: string) => string;
 };
 
 export default function SimilarProducts({
     product,
-    pageLink
 }: Props) {
+    const { search } = useLocation();
     const [result, setResult] = useState<
-        Product[] | "loading" | "error"
+    Product[] | "loading" | "error"
     >("loading");
 
     const [attempt, setAttempt] = useState(0);
@@ -94,25 +97,30 @@ export default function SimilarProducts({
                     Similar products
                 </h2>
 
-                <a href={pageLink()}>
+                <Link to="/browse">
                     View all listings →
-                </a>
-
+                </Link>
             </div>
 
             <div className="product-grid">
 
-                {result.map((item) => (
-                    <a
-                        key={item.id}
-                        className="product-link"
-                        href={pageLink(item.id)}
-                    >
-                        <ProductCard product={item} />
-                    </a>
-                ))}
+            {result.map(item => (
+                <Link
+                    key={item.id}
+                    className="product-link"
+                    to={{
+                        pathname:
+                            "/products/" + encodeURIComponent(item.id),
 
-            </div>
+                        search,
+                    }}
+                >
+                    <ProductCard product={item} />
+                </Link>
+            ))}
+
+        </div>
+
         </section>
     );
 }

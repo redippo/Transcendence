@@ -1,446 +1,220 @@
-
-import Marketplace from "./components/Marketplace";
-import ProductDetails from "./components/ProductDetails";
-
-import {
-    getProducts,
-    getProductById,
-} from "./services/productService";
-
-import type { Product } from "./types/product";
-
-import SimilarProducts from "./components/SimilarProducts";
-
 import {
     useEffect,
-    useState,
-    useReducer,
+    useSyncExternalStore,
 } from "react";
 
-import AccountForm from "./components/AccountForm";
+import {
+    Link,
+    Navigate,
+    Outlet,
+    Route,
+    Routes,
+    useLocation,
+} from "react-router";
 
 import {
-    session,
     isSignedIn,
+    session,
     signOut,
 } from "./services/api";
 
+import HomePage from "./pages/HomePage";
+import AuthPage from "./pages/AuthPage";
+import BrowsePage from "./pages/BrowsePage";
+import ProductPage from "./pages/ProductPage";
 
-/* ========================================================= */
-/*                       URL NAVIGATION                      */
-/* ========================================================= */
 
+function subscribe(notify: () => void) {
+    session.addEventListener("change", notify);
 
-
-function pageLink(id?: string) {
-
-    const url = new URL(window.location.href);
-
-    if (id) {
-        url.searchParams.set("product", id);
-    } else {
-        url.searchParams.delete("product");
-    }
-
-    url.hash = id ? "" : "stock";
-
-    return url.href;
+    return () => {
+        session.removeEventListener("change", notify);
+    };
 }
 
-
-/* ========================================================= */
-/*                         PAGE STATE                        */
-/* ========================================================= */
-
-type View =
-    | { kind: "loading" }
-    | { kind: "error" }
-    | { kind: "detail"; product: Product | null }
-    | { kind: "list"; products: Product[] };
-
-
-/* ========================================================= */
-/*                        APPLICATION                        */
-/* ========================================================= */
 
 export default function App() {
-    const [page, refresh] = useReducer(
-        (n: number) => n + 1,
-        0
+    const signedIn = useSyncExternalStore(
+        subscribe,
+        isSignedIn
     );
 
-    useEffect(() => {
-        function follow(event: MouseEvent) {
-            if (
-                event.defaultPrevented ||
-                event.button !== 0 ||
-                event.ctrlKey ||
-                event.metaKey ||
-                event.shiftKey ||
-                event.altKey
-            ) {
-                return;
-            }
+    const { pathname, search } = useLocation();
 
-            const link =
-                event.target instanceof Element
-                    ? event.target.closest("a")
-                    : null;
-
-            if (
-                !link ||
-                link.target ||
-                link.hasAttribute("download") ||
-                link.origin !== location.origin ||
-                link.pathname !== location.pathname ||
-                link.getAttribute("href")?.startsWith("#")
-            ) {
-                return;
-            }
-
-            event.preventDefault();
-
-            history.pushState(null, "", link.href);
-
-            window.scrollTo(0, 0);
-
-            refresh();
-        }
-
-        session.addEventListener("change", refresh);
-
-        window.addEventListener("popstate", refresh);
-
-        document.addEventListener("click", follow);
-
-        return () => {
-            session.removeEventListener("change", refresh);
-
-            window.removeEventListener("popstate", refresh);
-
-            document.removeEventListener("click", follow);
-        };
-    }, []);
-
-    return <Page key={page} />;
-}
-
-function Page() {
-    const productId = new URLSearchParams(
-        window.location.search
-    ).get("product");
-
-    const signedIn = isSignedIn();
-
-    const [view, setView] = useState<View>({
-        kind: "loading",
-    });
-
-    const [attempt, setAttempt] = useState(0);
-
-
-    /* ================= FETCH DATA ================= */
-
-        useEffect(() => {
-        if (!signedIn) {
-            return;
-        }
-
-        const controller = new AbortController();
-
-        const timer = window.setTimeout(
-            () => controller.abort(),
-            12000
-        );
-
-        let active = true;
-
-
-        async function load() {
-
-            setView({ kind: "loading" });
-
-            try {
-
-                if (productId !== null) {
-
-                    const product = await getProductById(
-                        productId,
-                        controller.signal
-                    );
-
-                    if (active) {
-                        setView({
-                            kind: "detail",
-                            product,
-                        });
-                    }
-
-                } else {
-
-                    const items = await getProducts(
-                        controller.signal
-                    );
-
-                    const products = items.filter(
-                        product =>
-                            product.status === "LIVE" &&
-                            product.quantity > 0
-                    );
-
-                    if (active) {
-                        setView({
-                            kind: "list",
-                            products,
-                        });
-                    }
-                }
-
-            } catch (error) {
-
-                if (active) {
-
-                    console.error(error);
-
-                    setView({
-                        kind: "error",
-                    });
-                }
-
-            } finally {
-
-                window.clearTimeout(timer);
-            }
-        }
-
-
-        load();
-
-
-        return () => {
-
-            active = false;
-
-            window.clearTimeout(timer);
-
-            controller.abort();
-        };
-
-}, [attempt, signedIn, productId]);
-
-
-    /* ================= BROWSER TITLE ================= */
+    const detail = pathname.startsWith("/products/");
 
     useEffect(() => {
+        window.scrollTo({
+            top: 0,
+            behavior: "instant",
+        });
+
+        const titles: Record<string, string> = {
+            "/": "Surplus marketplace",
+            "/login": "Sign in",
+            "/register": "Create account",
+            "/browse": "Marketplace",
+        };
 
         document.title =
-            view.kind === "detail"
-                ? (view.product?.name ?? "Listing unavailable")
-                    + " · LEEFTS"
-                : "LEEFTS · Surplus marketplace";
+            (
+                titles[pathname] ??
+                (detail ? "Listing" : "Page unavailable")
+            ) + " · LEEFTS";
 
-
-        if (
-            view.kind === "list" &&
-            window.location.hash === "#stock"
-        ) {
-            document
-                .getElementById("stock")
-                ?.scrollIntoView();
-        }
-
-    }, [view]);
-
+    }, [pathname, detail]);
 
     return (
         <>
-            {/* ================= HEADER ================= */}
-
             <header>
 
-                <a
+                <Link
                     className="brand"
-                    href="/"
+                    to="/"
                     aria-label="LEEFTS home"
                 >
-                    <img src="/assets/Group.svg" alt="" />
+                    <img
+                        src="/assets/Group.svg"
+                        alt=""
+                    />
 
-                    <img src="/assets/Group1.svg" alt="" />
-                </a>
+                    <img
+                        src="/assets/Group1.svg"
+                        alt=""
+                    />
+                </Link>
 
-                <a href={productId === null ? "#stock" : pageLink()}>
+                {pathname === "/" ? (
 
-                    {productId === null
-                        ? "Explore listings ↗"
-                        : "← Back to marketplace"}
+                    <Link to="/browse">
+                        Explore listings ↗
+                    </Link>
 
-                </a>
+                ) : detail ? (
+
+                    <Link
+                        to={"/browse" + search}
+                        aria-label="Back to marketplace"
+                    >
+                        ← Back
+
+                        <span className="back-label">
+                            to marketplace
+                        </span>
+                    </Link>
+
+                ) : (
+
+                    <Link to="/">
+                        ← Home
+                    </Link>
+
+                )}
 
                 {signedIn && (
-                <button
-                    type="button"
-                    className="sign-out"
-                    onClick={signOut}
-                >
-                    Sign out
-                </button>
+                    <button
+                        className="sign-out"
+                        type="button"
+                        onClick={signOut}
+                    >
+                        Sign out
+                    </button>
                 )}
 
             </header>
 
-
             <main>
 
-                {/* ================= HERO ================= */}
+                <Routes>
 
-                {productId === null && (
+                    {/* Public homepage */}
 
-                    <section className="hero">
+                    <Route
+                        path="/"
+                        element={<HomePage />}
+                    />
 
-                        <div>
+                    {/* Login */}
 
-                            <small>
-                                • The surplus stock marketplace
-                            </small>
+                    <Route
+                        path="/login"
+                        element={
+                            <AuthPage
+                                key="login"
+                                signedIn={signedIn}
+                            />
+                        }
+                    />
 
-                            <h1>
-                                Good stock.
-                                <br />
-                                <em>Better together.</em>
-                            </h1>
+                    {/* Registration */}
 
-                            <p>
-                                Find surplus stock from local companies,
-                                or give your own inventory a second life.
-                                Connect directly and work out the details
-                                together.
-                            </p>
+                    <Route
+                        path="/register"
+                        element={
+                            <AuthPage
+                                key="register"
+                                signedIn={signedIn}
+                                register
+                            />
+                        }
+                    />
 
-                            <a className="cta" href="#stock">
+                    {/* Protected pages */}
 
-                                Explore listings
-
-                                <img
-                                    className="icon"
-                                    src="/assets/Arrow.svg"
-                                    alt=""
+                    <Route
+                        element={
+                            signedIn ? (
+                                <Outlet />
+                            ) : (
+                                <Navigate
+                                    to="/login"
+                                    replace
+                                    state={{
+                                        from: pathname + search,
+                                    }}
                                 />
-
-                            </a>
-
-                        </div>
-
-                        <div className="scene" />
-
-                    </section>
-
-                )}
-
-
-                {/* ================= CONTENT ================= */}
-
-                <section id="stock">
-
-
-                    {!signedIn && <AccountForm />}
-
-                    {signedIn && view.kind === "loading" && (
-
-                        <div
-                            className="loading-state"
-                            role="status"
-                        >
-
-                            <div className="spinner" />
-
-                            Loading...
-
-                        </div>
-
-                    )}
-
-
-                    {/* Error */}
-
-                    {view.kind === "error" && (
-
-                        <div
-                            className="error-state"
-                            role="alert"
-                        >
-
-                            <h2>Couldn't load this page</h2>
-
-                            <button
-                                className="retry-button"
-                                onClick={() =>
-                                    setAttempt(n => n + 1)
-                                }
-                            >
-                                Try again
-                            </button>
-
-                        </div>
-
-                    )}
-
-
-                    {/* Product details */}
-
-                    {view.kind === "detail" && (
-
-                        view.product ? (
-
-                                                    <>
-                        <ProductDetails product={view.product} />
-
-                        <SimilarProducts
-                            key={view.product.id}
-                            product={view.product}
-                            pageLink={pageLink}
+                            )
+                        }
+                    >
+                        <Route
+                            path="/browse"
+                            element={<BrowsePage />}
                         />
-                    </>
 
-                        ) : (
+                        <Route
+                            path="/products/:id"
+                            element={<ProductPage />}
+                        />
 
+                    </Route>
+
+                    {/* Page not found */}
+
+                    <Route
+                        path="*"
+                        element={
                             <div className="empty-state">
 
-                                <h1>Listing unavailable</h1>
+                                <h1>Page unavailable</h1>
 
-                                <a
+                                <Link
                                     className="cta"
-                                    href={pageLink()}
+                                    to="/"
                                 >
-                                    Browse available stock
-                                </a>
+                                    Go home
+                                </Link>
 
                             </div>
+                        }
+                    />
 
-                        )
-
-                    )}
-
-
-                    {/* Marketplace */}
-
-                    {view.kind === "list" && (
-                        <Marketplace
-                            products={view.products}
-                            pageLink={pageLink}
-                        />
-                    )}
-
-                </section>
+                </Routes>
 
             </main>
-
-
-            {/* ================= FOOTER ================= */}
 
             <footer>
                 LEEFTS · Giving surplus stock a second life.
             </footer>
-
         </>
     );
 }

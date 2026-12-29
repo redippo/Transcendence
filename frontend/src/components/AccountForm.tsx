@@ -1,9 +1,25 @@
-import { useState, type FormEvent } from "react";
+import {
+    useState,
+    type FormEvent,
+} from "react";
+
+import {
+    useLocation,
+    useNavigate,
+} from "react-router";
 
 import { authenticate } from "../services/api";
 
-export default function AccountForm() {
-    const [register, setRegister] = useState(false);
+type Props = {
+    register: boolean;
+};
+
+export default function AccountForm({
+    register,
+}: Props) {
+    const navigate = useNavigate();
+
+    const { state } = useLocation();
 
     const [busy, setBusy] = useState(false);
 
@@ -37,11 +53,11 @@ export default function AccountForm() {
             className="account-form"
             onSubmit={submit}
         >
-            <h2>
+            <h1>
                 {register
                     ? "Create a company account"
                     : "Sign in to browse"}
-            </h2>
+            </h1>
 
             {register && (
                 <label>
@@ -108,7 +124,14 @@ export default function AccountForm() {
                 disabled={busy}
                 onClick={() => {
                     setError("");
-                    setRegister(!register);
+
+                    navigate(
+                        register ? "/login" : "/register",
+                        {
+                            replace: true,
+                            state,
+                        }
+                    );
                 }}
             >
                 {register

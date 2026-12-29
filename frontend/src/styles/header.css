@@ -104,3 +104,15 @@ header small {
     flex-shrink: 0;
     object-fit: contain;
 }
+
+@media (max-width: 480px) {
+    header .back-label {
+        display: none;
+    }
+
+    header .sign-out {
+        margin-left: 0;
+        padding: 8px 10px;
+        font-size: 13px;
+    }
+}
