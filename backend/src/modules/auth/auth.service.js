@@ -31,10 +31,11 @@ export async function registerCompany({ name, email, password, description, loca
 
     const baseSlug = createSlug(name);
     let slug = baseSlug;
-    const slugTaken = await prisma.company.findUnique({ where: { slug } });
+    let counter = 1;
 
-    if (slugTaken) {
-        slug = `${baseSlug}-${Math.floor(1000 + Math.random() * 9000)}`;
+    while (await prisma.company.findUnique({ where: { slug } })) {
+        slug = `${baseSlug}-${counter}`;
+        counter++;
     }
 
     const company = await prisma.company.create({
