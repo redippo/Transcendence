@@ -92,7 +92,7 @@ function Settings({ initial }: { initial: Company }) {
                 </Link>
                 <nav aria-label="Marketplace">
                     <Link to={browse}>Browse</Link>
-                    <button disabled title="Coming soon">Seller dashboard</button>
+                    <Link to={"/seller" + search}>Seller dashboard</Link>
                     <button disabled title="Coming soon">Messages</button>
                 </nav>
                 <div className="settings-tools">

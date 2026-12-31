@@ -5,6 +5,7 @@ import {
 
 import {
     Link,
+    NavLink,
     Navigate,
     Outlet,
     Route,
@@ -26,6 +27,7 @@ import HomePage from "./pages/HomePage";
 import AuthPage from "./pages/AuthPage";
 import BrowsePage from "./pages/BrowsePage";
 import ProductPage from "./pages/ProductPage";
+import SellerPage from "./pages/SellerPage";
 
 
 function subscribe(notify: () => void) {
@@ -43,7 +45,7 @@ export default function App() {
         isSignedIn
     );
 
-    const { pathname, search } = useLocation();
+    const { pathname, search, state } = useLocation();
 
     const settings = useMatch("/profile");
     const publicProfile = useMatch("/companies/:slug");
@@ -60,6 +62,7 @@ export default function App() {
             "/login": "Sign in",
             "/register": "Create account",
             "/browse": "Marketplace",
+            "/seller": "Seller dashboard",
         };
 
         let title = titles[pathname] ?? "Page unavailable";
@@ -85,8 +88,33 @@ export default function App() {
                         Explore listings ↗
                     </Link>
 
-                ) : pathname === "/browse" ? (
-                    <Link to={"/profile" + search}>My profile</Link>
+                    ) : pathname === "/browse" || pathname === "/seller" ? (
+
+                    <nav
+                        className="market-nav"
+                        aria-label="Marketplace"
+                    >
+                        <NavLink to={"/browse" + search}>
+                            Browse
+                        </NavLink>
+
+                        <NavLink to={"/seller" + search}>
+                            Seller dashboard
+                        </NavLink>
+
+                        <Link to={"/profile" + search}>
+                            My profile
+                        </Link>
+                    </nav>
+
+                    ) : detail && state?.sellerFilter ? (
+
+                    <Link
+                        to={"/seller" + search}
+                        state={state}
+                    >
+                        ← Seller dashboard
+                    </Link>
                 ) : detail ? (
 
                     <Link
@@ -178,6 +206,10 @@ export default function App() {
                         }
                     >
                         <Route path="/profile" element={<ProfilePage />} />
+                        <Route
+                            path="/seller"
+                            element={<SellerPage />}
+                        />
 
                         <Route
                             path="/browse"

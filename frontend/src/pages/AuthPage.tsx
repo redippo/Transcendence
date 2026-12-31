@@ -20,7 +20,7 @@ export default function AuthPage({
 
     const target =
         typeof from === "string" &&
-        /^\/(browse|profile|products\/[\w-]+)\/?(\?|$)/i.test(from)
+        /^\/(browse|profile|seller|products\/[\w-]+)\/?(\?|$)/i.test(from)
             ? from
             : "/browse";
 
