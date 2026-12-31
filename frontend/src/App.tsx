@@ -19,6 +19,7 @@ import {
     signOut,
 } from "./services/api";
 
+import ThemeButton from "./components/ThemeButton";
 import ProfilePage from "./pages/ProfilePage";
 import PublicCompanyPage from "./pages/PublicCompanyPage";
 import HomePage from "./pages/HomePage";
@@ -73,20 +74,9 @@ export default function App() {
         <>
             {!settings && <header>
 
-                <Link
-                    className="brand"
-                    to="/"
-                    aria-label="LEEFTS home"
-                >
-                    <img
-                        src="/assets/Group.svg"
-                        alt=""
-                    />
-
-                    <img
-                        src="/assets/Group1.svg"
-                        alt=""
-                    />
+                <Link to="/" className="logo-link" aria-label="LEEFTS home">
+                    <img className="logo-light" src="/assets/leefts-header-light.svg" alt="" />
+                    <img className="logo-dark" src="/assets/leefts-header-dark.svg" alt="" />
                 </Link>
 
                 {pathname === "/" ? (
@@ -117,6 +107,8 @@ export default function App() {
                     </Link>
 
                 )}
+
+                <ThemeButton />
 
                 {signedIn && (
                     <button

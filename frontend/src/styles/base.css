@@ -3,15 +3,29 @@
 /* ========================================================= */
 
 :root {
-    /* Colors */
-    --forest: #133A2B;
-    --forest-dark: #0D2C20;
-    --lime: #BFE859;
-    --lime-hover: #D0F376;
-    --cream: #F7F5EE;
-    --white: #FFFEFA;
-    --muted: #5C6A63;
-    --line: #E2DEC9;
+    /* Colors from the LEEFTS design */
+    --forest: #133a2b;
+    --pine: #235843;
+    --dark: #0f2e22;
+    --lime: #bfe859;
+    --cream: #f7f5ee;
+    --white: #fff;
+    --line: #e2dec9;
+    --ink: #263c31;
+    --muted: #5c6a63;
+    --tint: #eff3e7;
+    --green-soft: #e2efdd;
+    --amber: #faeed9;
+    --amber-ink: #79491c;
+    --red: #a4362d;
+    --red-soft: #fceee8;
+    --cream-dark: #efede1;
+    --light-ink: #e4ebdd;
+    --shadow: 0 2px 8px #133a2b0d, 0 1px 2px #133a2b0a;
+    --shadow-hover: 0 8px 24px #133a2b14, 0 2px 4px #133a2b0a;
+    --ring: #426b40;
+    --forest-dark: var(--dark);
+    --lime-hover: #d0f376;
 
     /* Typography */
     --font-primary: "Inter", sans-serif;
@@ -55,7 +69,7 @@ body {
     min-height: 100vh;
 
     background-color: var(--cream);
-    color: var(--forest);
+    color: var(--ink);
 
     font-family: var(--font-primary);
     font-size: 16px;

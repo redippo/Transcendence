@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation } from "react-router";
-import { ArrowLeft, ArrowUpRight, Bell, Check, ChevronDown, ImageIcon, Moon, Sun } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Bell, Check, ChevronDown, ImageIcon } from "lucide-react";
+import ThemeButton from "../components/ThemeButton";
 import Stock from "../components/Stock";
 import { signOut } from "../services/api";
 import { getCompany, updateCompany, type Changes, type Company } from "../services/companyService";
@@ -17,7 +18,6 @@ function Settings({ initial }: { initial: Company }) {
     const { search } = useLocation();
     const [saved, setSaved] = useState(initial);
     const [draft, setDraft] = useState(initial);
-    const [dark, setDark] = useState(false);
     const fileInput = useRef<HTMLInputElement>(null);
     const [avatar, setAvatar] = useState("");
     const [busy, setBusy] = useState(false);
@@ -84,11 +84,11 @@ function Settings({ initial }: { initial: Company }) {
     ) : store;
 
     return (
-        <div className={dark ? "settings dark" : "settings"}>
+        <div className="settings">
             <header className="settings-nav">
-                <Link to="/" className="brand" aria-label="LEEFTS home">
-                    <img src="/assets/Group.svg" alt="" />
-                    <img src="/assets/Group1.svg" alt="" />
+                <Link to="/" className="logo-link" aria-label="LEEFTS home">
+                    <img className="logo-light" src="/assets/leefts-header-light.svg" alt="" />
+                    <img className="logo-dark" src="/assets/leefts-header-dark.svg" alt="" />
                 </Link>
                 <nav aria-label="Marketplace">
                     <Link to={browse}>Browse</Link>
@@ -96,10 +96,7 @@ function Settings({ initial }: { initial: Company }) {
                     <button disabled title="Coming soon">Messages</button>
                 </nav>
                 <div className="settings-tools">
-                    <button type="button" aria-label="Dark mode" aria-pressed={dark}
-                        onClick={() => setDark(!dark)}>
-                        {dark ? <Sun /> : <Moon />}
-                    </button>
+                    <ThemeButton />
                     <button disabled aria-label="Notifications unavailable"><Bell /></button>
                     <details>
                         <summary aria-label={saved.name + " account menu"}>

@@ -1,0 +1,269 @@
+/* Map the Figma colors to the existing LEEFTS components. */
+:root {
+    color-scheme: light;
+    --bar: #fffefa;
+    --foot: var(--cream-dark);
+    --title-color: var(--forest);
+    --link-color: var(--forest);
+    --label: #4d6858;
+    --price: var(--forest);
+    --available: #3b634b;
+    --field: var(--white);
+    --field-line: #d1d6c8;
+    --icon-line: var(--line);
+    --icon-ink: var(--forest);
+    --outline: #cdd6ca;
+    --active: var(--forest);
+    --hover-line: #93a98d;
+    --chip-bg: var(--green-soft);
+    --badge-bg: var(--green-soft);
+    --badge-ink: var(--forest);
+    --picker: #f9faf5;
+    --picker-line: #aabb9f;
+    --popover: 0 16px 40px #133a2b29;
+    --shade: #133a2b66;
+    --disabled: #637068;
+    --disabled-bg: #e9ebe4;
+    --disabled-line: #e9ebe4;
+    --spinner: #beceb9;
+    --photo-heading: #fff;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --cream: #0b1712;
+    --white: #14251e;
+    --line: #34483e;
+    --ink: #eaf2ec;
+    --muted: #aebcb3;
+    --tint: #1b3027;
+    --green-soft: #244333;
+    --amber: #3a2d18;
+    --amber-ink: #f2ca81;
+    --red: #ff9b8d;
+    --red-soft: #3a211d;
+    --cream-dark: #101f19;
+    --light-ink: #e4ebdd;
+    --ring: #bfe859;
+    --shadow: 0 2px 10px #00000038, 0 1px 2px #00000040;
+    --shadow-hover: 0 10px 28px #00000055, 0 2px 5px #0000004d;
+    --bar: #0f1d17;
+    --foot: #0f1d17;
+    --title-color: #eef6f0;
+    --link-color: #dceadf;
+    --label: #a9cdb5;
+    --price: #cde8d3;
+    --available: #cde8d3;
+    --field: #101f19;
+    --field-line: #46594f;
+    --icon-line: #496055;
+    --icon-ink: #e4efe7;
+    --outline: #496055;
+    --active: var(--lime);
+    --hover-line: #759c7e;
+    --badge-bg: #23422f;
+    --badge-ink: #c7edcf;
+    --picker: #101f19;
+    --picker-line: #587064;
+    --popover: 0 16px 40px #00000080;
+    --shade: #050b08b8;
+    --disabled: #829188;
+    --disabled-bg: #23352d;
+    --disabled-line: #2f4138;
+    --spinner: #50665b;
+    --photo-heading: #fffdf5;
+}
+
+/* Navigation and the two original wordmarks. */
+:root header .logo-link {
+    display: inline-flex;
+    width: 9.8rem;
+    flex: none;
+    align-items: center;
+    margin-right: auto;
+}
+:root header .logo-link img { display: block; width: 100%; height: auto; }
+:root header .logo-link .logo-dark,
+:root[data-theme="dark"] header .logo-link .logo-light { display: none; }
+:root[data-theme="dark"] header .logo-link .logo-dark { display: block; }
+@media (max-width: 560px) {
+    :root header .logo-link { width: 7.8rem; }
+}
+
+:root body { background-color: var(--cream); color: var(--ink); }
+:root header { background-color: var(--bar); color: var(--link-color); }
+:root footer { background-color: var(--foot); color: var(--muted); }
+:root header :is(a, summary, nav button, .nav-menu button) { color: var(--link-color); }
+:root header nav a[aria-current] { text-decoration-color: var(--active); }
+:root :is(.nav-menu, .filter-drawer, .seller-dialog, .settings-tools details button) {
+    background: var(--white);
+    box-shadow: var(--popover);
+}
+:root :is(.nav-avatar, .settings i, .seller-panel summary span) {
+    background: var(--tint);
+    color: var(--link-color);
+}
+:root :is(.nav-icon, .settings-tools > button) {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex: none;
+    background: var(--white);
+    color: var(--icon-ink);
+    border: 1px solid var(--icon-line);
+    border-radius: var(--radius-sm);
+}
+:root header .nav-icon[aria-pressed="true"] { color: var(--lime); }
+:root .nav-menu > a:hover,
+:root :is(.nav-icon, .nav-menu > button, .settings-tools > button):enabled:hover {
+    background: var(--tint);
+    border-color: var(--active);
+}
+@media (max-width: 590px) {
+    :root header .nav-icon { width: 38px; height: 40px; }
+}
+
+/* Page headings, hero and action colors. */
+:root :is(h1,h2,h3), #stock :is(h1,h2,h3), #stock .details-info h2,
+#stock .settings h1, :root .account-form h1 { color: var(--title-color); }
+#stock .public-company h1, #stock .details-info strong,
+:root :is(.settings a, .similar-heading a, .similar-status button, .public-company a,
+    .seller-panel summary, .account-form button[type="button"], .sign-out) {
+    color: var(--link-color);
+}
+:root .hero { background-color: var(--forest); }
+.hero > div:first-child { background: radial-gradient(ellipse at 80% 125%, #24513c, transparent 70%); }
+:root .hero h1 { color: #fffdf5; }
+:root .hero p { color: var(--light-ink); }
+:root :is(.cta, .account-form .retry-button) { color: var(--forest); background: var(--lime); }
+:root :is(.cta, .account-form .retry-button):hover { background: var(--lime-hover); }
+:root .hero a:focus-visible { outline-color: var(--lime); }
+:root .seller-panel :focus-visible, :root :focus-visible { outline-color: var(--ring); }
+
+/* Browse, listing details and filters. */
+:root :is(.product-card, .seller-box, .market-bar, .details, .public-company, .account-form) {
+    background: var(--white);
+    box-shadow: var(--shadow);
+}
+:root .product-card:hover { border-color: var(--hover-line); box-shadow: var(--shadow-hover); }
+:root :is(.product-image, .product-placeholder, .details-photo) {
+    background-color: var(--cream-dark);
+    color: var(--muted);
+}
+#stock :is(.heading small, .product-category) { color: var(--label); }
+#stock .details-info small { background: var(--badge-bg); color: var(--badge-ink); }
+:root .product-price, :root .details-info .product-price { color: var(--price); }
+:root .product-availability { color: var(--available); }
+:root .availability-dot { background-color: currentColor; }
+:root .market-bar, :root .filter-drawer, :root .seller-dialog,
+:root .market-tools label, :root .settings label, :root .account-form label {
+    color: var(--link-color);
+}
+:root .market-tools input { color: var(--ink); border-color: var(--field-line); background-image: none; }
+.market-bar { position: relative; }
+.market-bar::before {
+    content: "";
+    position: absolute;
+    top: calc(50% - 3px);
+    left: 28px;
+    transform: translateY(-50%);
+    width: 24px;
+    height: 24px;
+    mask: url("/assets/Search.svg") center / contain no-repeat;
+    background: var(--label);
+    pointer-events: none;
+}
+@media (max-width: 760px) {
+    .market-bar::before { left: 20px; top: 50%; }
+}
+:root .filter-tags button { background: var(--green-soft); color: var(--link-color); }
+:root .filter-tags button:hover { background: var(--lime); color: var(--forest); }
+:root :is(.filter-drawer, .seller-dialog)::backdrop { background: var(--shade); }
+:root :is(.seller-buttons > button, .filter-open, .filter-actions button, .details-controls button) {
+    background: var(--white);
+    color: var(--icon-ink);
+    border-color: var(--outline);
+}
+:root :is(.seller-buttons > button, .filter-open, .filter-actions button, .details-controls button):enabled:hover {
+    background: var(--tint);
+    border-color: var(--active);
+    filter: none;
+}
+
+/* Text fields, upload picker and errors. */
+:root :is(.settings input:not([type=file]), .settings textarea, .account-form input,
+    .market-tools select, .seller-dialog textarea) {
+    background-color: var(--field);
+    color: var(--ink);
+    border-color: var(--field-line);
+}
+:root .account-form input:focus { outline: 2px solid var(--ring); outline-offset: 3px; box-shadow: none; }
+:root .city-field svg { color: var(--active); }
+:root[data-theme="dark"] .market-tools select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23BFE859' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-size: 1rem;
+}
+:root .avatar-picker { background: var(--picker); border-color: var(--picker-line); }
+:root .avatar-picker input { color: var(--muted); }
+:root .avatar-picker input::file-selector-button {
+    background: var(--white);
+    border-color: var(--line);
+    color: var(--link-color);
+}
+:root .spinner { border-color: var(--spinner); border-top-color: var(--active); }
+:root .error-state, :root .account-form [role="alert"] { background: var(--red-soft); border-color: var(--red-soft); }
+#stock .error-state :is(h2,h3,p), :root .account-form [role="alert"], :root .settings p[role="alert"] {
+    color: var(--red);
+}
+
+:root :is(.seller-buttons > button:first-child, .filter-actions button:last-child, .settings-save, .error-state .retry-button) {
+    color: #fff;
+    background: var(--forest);
+    border-color: var(--forest);
+}
+:root :is(.seller-buttons > button:first-child, .filter-actions button:last-child, .settings-save, .error-state .retry-button):enabled:hover {
+    background: var(--pine);
+    border-color: var(--pine);
+}
+:root[data-theme="dark"] :is(.seller-buttons > button:first-child, .filter-actions button:last-child, .settings-save, .retry-button) {
+    color: var(--forest);
+    background: var(--lime);
+    border-color: var(--lime);
+}
+:root[data-theme="dark"] :is(.seller-buttons > button:first-child, .filter-actions button:last-child, .settings-save, .retry-button):enabled:hover {
+    background: var(--lime-hover);
+    border-color: var(--lime-hover);
+}
+:root :is(.settings form, .account-form, .market-tools) button:disabled {
+    color: var(--disabled);
+    background: var(--disabled-bg);
+    border-color: var(--disabled-line);
+    opacity: 1;
+}
+
+/* Color monochrome icons without altering avatars, photos or the logo. */
+:root :is(.settings i, .seller-panel summary span):has(> img[src="/assets/Store.svg"])::before {
+    content: "";
+    width: 20px;
+    height: 20px;
+    mask: url("/assets/Store.svg") center / contain no-repeat;
+    background: currentColor;
+}
+:root :is(.settings i, .seller-panel summary span) img[src="/assets/Store.svg"],
+:root :is(.filter-open, .filter-tags, .filter-drawer) img { display: none; }
+.filter-open::before, .filter-tags button::after, .filter-drawer [aria-label="Close filters"]::before {
+    content: "";
+    display: block;
+    width: 18px;
+    height: 18px;
+    flex: none;
+    background: currentColor;
+    mask: url("/assets/Close.svg") center / contain no-repeat;
+}
+.filter-open::before { mask-image: url("/assets/Filter.svg"); }
+
+@media (max-width: 480px) {
+    header:has(> .sign-out) .sign-out { margin-left: 0; padding-inline: 6px; }
+    header:has(> .sign-out) { gap: 4px; }
+}
