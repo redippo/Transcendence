@@ -5,18 +5,16 @@ import { AppError } from "./errorHandler.js";
 export async function requireAuth(req, res, next) {
     try {
         const authHeader = req.headers.authorization;
+        
+        const bearerToken =
+            authHeader && authHeader.startsWith("Bearer ")
+            ? authHeader.slice(7).trim()
+            : null; // allow Bearer for postman test
 
-        if (!authHeader || !authHeader.startsWith("Bearer ")) {
-            throw new AppError(
-                "Authentication required. Provide a Bearer token.",
-                401,
-                "UNAUTHORIZED"
-            );
-        }
+        const token = req.cookies?.access_token || bearerToken;
 
-        const token = authHeader.slice(7).trim();
         if (!token) {
-            throw new AppError("Authentication token is missing.", 401, "UNAUTHORIZED");
+            throw new AppError("Authentication required.", 401, "UNAUTHORIZED");
         }
 
         const secret = process.env.JWT_SECRET;

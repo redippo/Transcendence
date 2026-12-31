@@ -1,6 +1,7 @@
 import prisma from "../../config/prisma.js";
 import { registerCompany, loginCompany, getCurrentCompany } from "./auth.service.js";
 import { changeCompanyPassword } from "./auth.service.js";
+import { setAuthCookie, clearAuthCookie } from "./auth.cookies.js";
 
 export async function register(req, res, next) {
     try {
@@ -14,9 +15,13 @@ export async function register(req, res, next) {
             location,
         });
 
-        res.status(201).json({
+        setAuthCookie(res, result.token);
+
+        return res.status(201).json({
             success: true,
-            data: result,
+            data: {
+                company: result.company,
+            },
         });
 
     } catch (err) {
@@ -30,9 +35,13 @@ export async function login(req, res, next) {
 
         const result = await loginCompany({ email, password });
 
+        setAuthCookie(res, result.token);
+
         res.status(200).json({
             success: true,
-            data: result,
+            data: {
+                company: result.company,
+            },
         });
 
     } catch (err) {
@@ -67,6 +76,8 @@ export async function logout(req, res, next) {
                 expiresAt,
             },
         });
+
+        clearAuthCookie(res);
 
         res.status(200).json({
             success: true,
