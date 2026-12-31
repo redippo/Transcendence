@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import prisma  from "../../config/prisma.js";
@@ -11,9 +12,14 @@ function signCompanyToken(companyId) {
     if (!secret)
         throw new AppError("JWT secret is not configured", 500, "CONFIG_ERROR");
 
-    return jwt.sign({ companyId }, secret, 
+    const jti = crypto.randomUUID();
+    const token = jwt.sign(
+        { companyId, jti },
+        secret,
         { expiresIn: process.env.JWT_EXPIRES_IN || "1d"},
     );
+
+    return { token, jti };
 }
 
 export async function registerCompany({ name, email, password, description, location }) {
@@ -58,7 +64,7 @@ export async function registerCompany({ name, email, password, description, loca
         },
     });
 
-    const token = signCompanyToken(company.id);
+    const { token } = signCompanyToken(company.id);
 
     return { company, token };
 }
@@ -79,7 +85,7 @@ export async function loginCompany({ email, password }) {
         throw new AppError("Invalid email or password", 401, "INVALID_CREDENTIALS");
     }
 
-    const token = signCompanyToken(company.id);
+    const { token } = signCompanyToken(company.id);
 
     const { passwordHash, ...safeCompany } = company; // remove passwordHash from company object 
 

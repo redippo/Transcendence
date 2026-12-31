@@ -1,4 +1,4 @@
-import { success } from "zod";
+import prisma from "../../config/prisma.js";
 import { registerCompany, loginCompany, getCurrentCompany } from "./auth.service.js";
 import { changeCompanyPassword } from "./auth.service.js";
 
@@ -53,11 +53,28 @@ export async function me(req, res, next) {
     }
 }
 
-export function logout(req, res) {
-    res.status(200).json({
-        success: true,
-        data: { message: "Logged out successfully" },
-    });
+export async function logout(req, res, next) {
+    try {
+        const { jti, exp } = req.tokenPayload;
+        const expiresAt =  new Date(exp * 1000);
+        
+        await prisma.revokedToken.upsert({
+            where: { jti },
+            update: {},
+            create: {
+                jti,
+                companyId: req.companyId,
+                expiresAt,
+            },
+        });
+
+        res.status(200).json({
+            success: true,
+            data: { message: "Logged out successfully" },
+        });
+    } catch (err) {
+        next(err);
+    }
 }
 
 

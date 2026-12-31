@@ -35,10 +35,22 @@ export async function requireAuth(req, res, next) {
 
         if (typeof payload !== "object" ||
             !payload ||
+            typeof payload.exp !== "number" ||
             typeof payload.companyId !== "string" ||
-            !payload.companyId.trim()
+            !payload.companyId.trim() ||
+            typeof payload.jti !== "string" ||
+            !payload.jti.trim()
         ) {
             throw new AppError("Malformed token payload.", 401, "INVALID_TOKEN");
+        }
+
+        const revoked = await prisma.revokedToken.findUnique({
+            where: { jti: payload.jti },
+            select: { id: true },
+        });
+
+        if (revoked) {
+            throw new AppError("Token has been revoked. Please log in again.", 401, "TOKEN_REVOKED");
         }
 
         const company = await prisma.company.findUnique({
@@ -57,6 +69,7 @@ export async function requireAuth(req, res, next) {
 
         req.companyId = company.id;
         req.company = company;
+        req.tokenPayload = payload;
 
         next();
 
