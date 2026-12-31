@@ -10,6 +10,7 @@ import {
     Route,
     Routes,
     useLocation,
+    useMatch,
 } from "react-router";
 
 import {
@@ -18,6 +19,8 @@ import {
     signOut,
 } from "./services/api";
 
+import ProfilePage from "./pages/ProfilePage";
+import PublicCompanyPage from "./pages/PublicCompanyPage";
 import HomePage from "./pages/HomePage";
 import AuthPage from "./pages/AuthPage";
 import BrowsePage from "./pages/BrowsePage";
@@ -41,6 +44,8 @@ export default function App() {
 
     const { pathname, search } = useLocation();
 
+    const settings = useMatch("/profile");
+    const publicProfile = useMatch("/companies/:slug");
     const detail = pathname.startsWith("/products/");
 
     useEffect(() => {
@@ -56,17 +61,17 @@ export default function App() {
             "/browse": "Marketplace",
         };
 
-        document.title =
-            (
-                titles[pathname] ??
-                (detail ? "Listing" : "Page unavailable")
-            ) + " · LEEFTS";
+        let title = titles[pathname] ?? "Page unavailable";
+        if (detail) title = "Listing";
+        if (settings) title = "Company settings";
+        if (publicProfile) title = "Company profile";
+        document.title = title + " · LEEFTS";
 
-    }, [pathname, detail]);
+    }, [pathname, detail, settings, publicProfile]);
 
     return (
         <>
-            <header>
+            {!settings && <header>
 
                 <Link
                     className="brand"
@@ -90,6 +95,8 @@ export default function App() {
                         Explore listings ↗
                     </Link>
 
+                ) : pathname === "/browse" ? (
+                    <Link to={"/profile" + search}>My profile</Link>
                 ) : detail ? (
 
                     <Link
@@ -121,7 +128,7 @@ export default function App() {
                     </button>
                 )}
 
-            </header>
+            </header>}
 
             <main>
 
@@ -159,6 +166,8 @@ export default function App() {
                         }
                     />
 
+                    <Route path="/companies/:slug" element={<PublicCompanyPage />} />
+
                     {/* Protected pages */}
 
                     <Route
@@ -176,6 +185,8 @@ export default function App() {
                             )
                         }
                     >
+                        <Route path="/profile" element={<ProfilePage />} />
+
                         <Route
                             path="/browse"
                             element={<BrowsePage />}

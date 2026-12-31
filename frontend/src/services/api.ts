@@ -2,6 +2,10 @@ export const API_URL = (
     import.meta.env.VITE_API_URL || "/api/v1"
 ).replace(/\/+$/, "");
 
+export const AUTH_API_URL = (
+    import.meta.env.VITE_AUTH_API_URL || API_URL
+).replace(/\/+$/, "");
+
 export const session = new EventTarget();
 
 let token = "";
@@ -22,7 +26,7 @@ export async function authenticate(form: FormData) {
         : "login";
 
     const response = await fetch(
-        `${API_URL}/auth/${action}`,
+        `${AUTH_API_URL}/auth/${action}`,
         {
             method: "POST",
 
@@ -74,7 +78,7 @@ export function signOut() {
 
     setToken("");
 
-    void fetch(`${API_URL}/auth/logout`, {
+    void fetch(`${AUTH_API_URL}/auth/logout`, {
         method: "POST",
 
         headers: {
@@ -110,5 +114,19 @@ export async function productRequest(
         setToken("");
     }
 
+    return response;
+}
+
+export async function profileRequest(
+    path: "/auth/me" | "/companies/me",
+    options: RequestInit
+) {
+    const current = token;
+    const headers = new Headers(options.headers);
+    headers.set("Authorization", `Bearer ${current}`);
+    const response = await fetch(AUTH_API_URL + path, {
+        ...options, headers, cache: "no-store",
+    });
+    if (response.status === 401 && token === current) setToken("");
     return response;
 }
