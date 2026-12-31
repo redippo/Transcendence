@@ -2,13 +2,18 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
+import cookieParser from "cookie-parser";
 import { notFoundHandler, errorHandler } from "./middlewares/errorHandler.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import companyRoutes from "./modules/companies/companies.routes.js";
+import { success } from "zod";
 
 const app = express();
 
 app.use(helmet());
+app.use(express.json({limit: "1mb"}));
+
+app.use(cookieParser());
 
 const allowedOrigin = process.env.FRONTEND_URL || "http://localhost:5173";
 app.use(
@@ -19,8 +24,6 @@ app.use(
         allowedHeaders: ["Content-Type", "Authorization"],
     })
 );
-
-app.use(express.json({limit: "1mb"}));
 
 const authLimiter = rateLimit({
     windowMs: 10 * 60 * 1000,
@@ -38,7 +41,7 @@ const authLimiter = rateLimit({
 
 app.get("/api/v1/health", (req, res) => {
     res.status(200).json({
-        succes: true,
+        success: true,
         data: {
             status: "ok",
             service: "leefts_backend",
