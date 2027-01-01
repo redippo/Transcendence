@@ -35,3 +35,8 @@ export async function createProductImage(data)
 {
     return (prisma.productImage.create({data : data}));
 }
+
+export async function getAllCompanyProducts(CompanyId)
+{
+    return (prisma.product.findMany({where: {companyId : CompanyId}}))
+}

@@ -6,11 +6,13 @@ import { deleteProduct } from "./products.controller.js";
 import { updateProduct } from "./products.controller.js";
 import { requireAuth } from "../../middlewares/auth.js";
 import { addProductImage } from "./products.controller.js";
+import { getCompanyProducts } from "./products.controller.js";
 
 
 const router = Router();
 
 router.get("/",requireAuth, getProducts);
+router.get("/mine", requireAuth, getCompanyProducts);
 router.get("/:id", requireAuth, getOneProduct);
 router.post("/",requireAuth, createProduct);
 router.delete("/:id", requireAuth,deleteProduct);

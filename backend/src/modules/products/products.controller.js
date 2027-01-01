@@ -4,6 +4,7 @@ import { AppError } from "../../middlewares/errorHandler.js";
 import { createNewProduct , checkCategory} from "./products.service.js";
 import { deleteProductById , updateOneProduct} from "./products.service.js";
 import { createProductImage } from "./products.service.js";
+import { getAllCompanyProducts } from "./products.service.js";
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -16,10 +17,11 @@ export async function getProducts(req, res)
 export async function getOneProduct(req, res)
 {
     const id = req.params.id;
+    const CompanyId = req.companyId;
     if (!uuidPattern.test(id))
         throw new AppError("Invalid product id", 400, "BAD_REQUEST");
     const Product = await getProductById(id);
-    if (!Product)
+    if (!Product || (CompanyId != Product.companyId && Product.status != "LIVE"))
         throw new AppError("Product not found", 404, "NOT_FOUND");
     res.json({success:true, data:Product});
 }
@@ -123,7 +125,7 @@ export async function updateProduct(req, res)
     if (status !== undefined)
     {
         if (!allowedStatuses.includes(status))
-                throw new AppError("status must be DRAFT, LIVE, PAUSED or SOLD", 400, "BAD_REQUEST");
+                throw new AppError("status must be LIVE, PRIVATE or SOLD", 400, "BAD_REQUEST");
         data.status = status;
     }
 
@@ -151,4 +153,11 @@ export async function addProductImage(req, res)
         throw new AppError("url must be a link starting with http:// or https://", 400, "BAD_REQUEST");
     const image = await createProductImage({ url: url, productId: id });
     res.status(201).json({success: true, data: image});
+}
+
+export async function getCompanyProducts(req, res)
+{
+    const CompanyId = req.companyId;
+    const Products = await getAllCompanyProducts(CompanyId);
+    res.json({success:true, data: Products});
 }
