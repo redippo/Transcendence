@@ -1,8 +1,11 @@
 import prisma from "../../config/prisma.js"
 
-export async function getAllProducts()
+export async function getAllProducts(categoryId)
 {
-    return prisma.product.findMany({where: { status : "LIVE"}});
+    const where = {status : "LIVE"};
+    if (categoryId !== undefined)
+        where.categoryId = categoryId;
+    return prisma.product.findMany({where: where});
 };
 
 export async function getProductById(id)

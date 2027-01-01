@@ -10,7 +10,10 @@ const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 
 export async function getProducts(req, res)
 {
-    const Products = await getAllProducts();
+    const categoryId = req.query.category;
+    if (categoryId !== undefined && !uuidPattern.test(categoryId))
+        throw new AppError("Invalid category id", 400, "BAD_REQUEST");
+    const Products = await getAllProducts(categoryId);
     res.json({success:true, data: Products});
 };
 
@@ -21,7 +24,7 @@ export async function getOneProduct(req, res)
     if (!uuidPattern.test(id))
         throw new AppError("Invalid product id", 400, "BAD_REQUEST");
     const Product = await getProductById(id);
-    if (!Product || (CompanyId != Product.companyId && Product.status != "LIVE"))
+    if (!Product || (CompanyId !== Product.companyId && Product.status != "LIVE"))
         throw new AppError("Product not found", 404, "NOT_FOUND");
     res.json({success:true, data:Product});
 }
