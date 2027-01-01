@@ -1,11 +1,11 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
-import { rateLimit } from "express-rate-limit";
 import cookieParser from "cookie-parser";
 import { notFoundHandler, errorHandler } from "./middlewares/errorHandler.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import companyRoutes from "./modules/companies/companies.routes.js";
+import { authLimiter, apiLimiter } from "./middlewares/rateLimiters.js";
 
 const app = express();
 
@@ -23,34 +23,6 @@ app.use(
         allowedHeaders: ["Content-Type", "Authorization"],
     })
 );
-
-const authLimiter = rateLimit({
-    windowMs: 10 * 60 * 1000,
-    max: 20,
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: {
-        success: false,
-        error: {
-            code: "RATE_LIMITED",
-            message: "Too many authentication attempts. Please try again in 10 minutes.",
-        },
-    },
-});
-
-const apiLimiter = rateLimit({
-   windowMs: 10 * 60 * 1000,
-    max: 150,
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: {
-        success: false,
-        error: {
-            code: "RATE_LIMITED",
-            message: "Too many requests. Please try again in 10 minutes.",
-        },
-    },
-});
 
 app.get("/api/v1/health", (req, res) => {
     res.status(200).json({
