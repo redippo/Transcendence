@@ -1,10 +1,12 @@
 import prisma from "../../config/prisma.js"
 
-export async function getAllProducts(categoryId)
+export async function getAllProducts(filters)
 {
     const where = {status : "LIVE"};
-    if (categoryId !== undefined)
-        where.categoryId = categoryId;
+    if (filters.categoryId !== undefined)
+        where.categoryId = filters.categoryId;
+    if (filters.minPrice !== undefined || filters.maxPrice !== undefined)
+        where.price = {lte : filters.maxPrice, gte: filters.minPrice};
     return prisma.product.findMany({where: where});
 };
 

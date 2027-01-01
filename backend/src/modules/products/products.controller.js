@@ -13,7 +13,25 @@ export async function getProducts(req, res)
     const categoryId = req.query.category;
     if (categoryId !== undefined && !uuidPattern.test(categoryId))
         throw new AppError("Invalid category id", 400, "BAD_REQUEST");
-    const Products = await getAllProducts(categoryId);
+    let minPrice;
+    let maxPrice;
+    if (req.query.minPrice !== undefined)
+    {
+        minPrice = Number(req.query.minPrice);
+        if (req.query.minPrice === "" || !Number.isFinite(minPrice) || minPrice < 0)
+            throw new AppError("minPrice must be a number, 0 or more", 400, "BAD_REQUEST");
+    }
+    if (req.query.maxPrice !== undefined)
+    {
+        maxPrice = Number(req.query.maxPrice);
+        if (req.query.maxPrice === "" || !Number.isFinite(maxPrice) || maxPrice < 0)
+            throw new AppError("maxPrice must be a number, 0 or more", 400, "BAD_REQUEST");
+    }
+    const Products = await getAllProducts({
+        categoryId : categoryId ,
+        minPrice : minPrice ,
+        maxPrice : maxPrice
+    });
     res.json({success:true, data: Products});
 };
 
