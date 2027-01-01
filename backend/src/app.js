@@ -6,7 +6,6 @@ import cookieParser from "cookie-parser";
 import { notFoundHandler, errorHandler } from "./middlewares/errorHandler.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import companyRoutes from "./modules/companies/companies.routes.js";
-import { success } from "zod";
 
 const app = express();
 
@@ -39,6 +38,20 @@ const authLimiter = rateLimit({
     },
 });
 
+const apiLimiter = rateLimit({
+   windowMs: 10 * 60 * 1000,
+    max: 150,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        success: false,
+        error: {
+            code: "RATE_LIMITED",
+            message: "Too many requests. Please try again in 10 minutes.",
+        },
+    },
+});
+
 app.get("/api/v1/health", (req, res) => {
     res.status(200).json({
         success: true,
@@ -50,7 +63,7 @@ app.get("/api/v1/health", (req, res) => {
 });
 
 app.use("/api/v1/auth", authLimiter, authRoutes);
-app.use("/api/v1/companies", companyRoutes);
+app.use("/api/v1/companies", apiLimiter, companyRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
