@@ -1,8 +1,6 @@
 export type ProductStatus =
-    | "DRAFT"
-    | "PENDING_REVIEW"
+    | "PRIVATE"
     | "LIVE"
-    | "PAUSED"
     | "SOLD";
 
 

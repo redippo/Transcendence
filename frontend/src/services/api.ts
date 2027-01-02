@@ -89,7 +89,9 @@ export function signOut() {
 
 export async function productRequest(
     signal?: AbortSignal,
-    id?: string
+    id?: string,
+    method = "GET",
+    payload?: object
 ) {
     const current = token;
 
@@ -98,7 +100,10 @@ export async function productRequest(
         : "/Products";
 
     const response = await fetch(API_URL + path, {
+        method,
+        body: payload ? JSON.stringify(payload) : undefined,
         headers: {
+            ...(payload ? { "Content-Type": "application/json" } : {}),
             Accept: "application/json",
             Authorization: `Bearer ${current}`,
         },

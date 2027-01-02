@@ -64,10 +64,11 @@ function formatProduct(product: ApiProduct): Product {
 /* ========================================================= */
 
 export async function getProducts(
-    signal?: AbortSignal
+    signal?: AbortSignal,
+    mine = false
 ): Promise<Product[]> {
 
-const response = await productRequest(signal);
+    const response = await productRequest(signal, mine ? "mine" : undefined);
 
     if (!response.ok) {
         throw new Error(

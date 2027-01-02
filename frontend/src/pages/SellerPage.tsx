@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { ArrowUpRight, Package, Store } from "lucide-react";
 
+import ListingEditor from "../components/ListingEditor";
 import Stock from "../components/Stock";
 
 import { getCompany } from "../services/companyService";
@@ -15,12 +16,11 @@ import "../styles/seller.css";
 async function loadSeller(signal: AbortSignal) {
     const [company, products] = await Promise.all([
         getCompany(signal),
-        getProducts(signal),
+        getProducts(signal, true),
     ]);
 
     const listings = products.filter(
-        p => p.companyId === company.id &&
-             p.status === "LIVE"
+        p => p.companyId === company.id
     );
 
     return { company, listings };
@@ -28,8 +28,21 @@ async function loadSeller(signal: AbortSignal) {
 
 
 export default function SellerPage() {
+    const [notice, setNotice] = useState("");
+    const [revision, refresh] = useState(0);
+    const [editor, setEditor] = useState<{ product?: Product; deleting?: boolean }>();
+    const navigate = useNavigate();
     return (
-        <Stock load={loadSeller}>
+      <>
+        {notice && <p role="status">{notice}</p>}
+        {editor && <ListingEditor {...editor} close={() => setEditor(undefined)}
+            done={message => {
+                setEditor(undefined);
+                setNotice(message);
+                navigate("/seller", { replace: true });
+                refresh(n => n + 1);
+            }} />}
+        <Stock key={revision} load={loadSeller}>
             {({ company, listings }) => (
 
                 <div className="seller-dashboard">
@@ -55,12 +68,16 @@ export default function SellerPage() {
                         </Link>
                     </div>
 
-                    <Listings products={listings} />
+                    <div className="listing-tools">
+                        <button onClick={() => setEditor({})}>+ Add product</button>
+                    </div>
+                    <Listings products={listings} edit={(product, deleting) => setEditor({product, deleting})} />
 
                 </div>
 
             )}
         </Stock>
+      </>
     );
 }
 
@@ -73,7 +90,9 @@ function stockLevel(quantity: number) {
 }
 
 
-function Listings({ products }: { products: Product[] }) {
+type Edit = (product: Product, deleting?: boolean) => void;
+
+function Listings({ products, edit }: { products: Product[]; edit: Edit }) {
     const { search, state } = useLocation();
 
     const navigate = useNavigate();
@@ -81,7 +100,7 @@ function Listings({ products }: { products: Product[] }) {
     const filters = [
         {
             id: "all",
-            label: "All live",
+            label: "All listings",
             items: products,
         },
         {
@@ -109,7 +128,7 @@ function Listings({ products }: { products: Product[] }) {
             <div
                 className="seller-metrics"
                 role="group"
-                aria-label="Filter live listings"
+                aria-label="Filter listings"
             >
                 {filters.map(f => (
 
@@ -147,8 +166,8 @@ function Listings({ products }: { products: Product[] }) {
 
                 <p className="seller-empty">
                     {products.length === 0
-                        ? "Your company has no live listings yet."
-                        : "No listings match this filter. Select All live to see everything."}
+                        ? "Your company has no listings yet."
+                        : "No listings match this filter. Select All listings to see everything."}
                 </p>
 
             ) : (
@@ -158,7 +177,7 @@ function Listings({ products }: { products: Product[] }) {
                         <Listing
                             key={p.id}
                             product={p}
-                            filter={active.id}
+                            filter={active.id} edit={edit}
                         />
                     ))}
                 </ul>
@@ -171,10 +190,11 @@ function Listings({ products }: { products: Product[] }) {
 
 function Listing({
     product: p,
-    filter,
+    filter, edit,
 }: {
     product: Product;
     filter: string;
+    edit: Edit;
 }) {
     const { search } = useLocation();
 
@@ -210,7 +230,7 @@ function Listing({
 
             <div>
                 <h3>{p.name}</h3>
-                <p>{p.quantity} available</p>
+                <p>{p.status} · {p.quantity} {p.unit}</p>
             </div>
 
             <div className="seller-price">
@@ -225,7 +245,10 @@ function Listing({
                 {labels[level]}
             </span>
 
-            {p.quantity > 0 && (
+            <div className="listing-tools">
+            <button onClick={() => edit(p)}>Edit</button>
+            <button className="danger" onClick={() => edit(p, true)}>Delete</button>
+            {p.status === "LIVE" && p.quantity > 0 && (
                 <Link
                     to={
                         "/products/" +
@@ -239,7 +262,7 @@ function Listing({
                     <ArrowUpRight size={15} aria-hidden />
                 </Link>
             )}
-
+            </div>
         </li>
     );
 }
